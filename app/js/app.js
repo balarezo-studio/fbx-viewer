@@ -31,14 +31,23 @@ async function open(fileList) {
   viewer.setModel(main.object); editor.setRig(main.object);
   state.files = loaded; state.clips = loaded.flatMap(l => l.clips);
   bones.set(main.object); showFile(main); listClips();
-  $('#emptyState').hidden = true;
+  setEmpty(false);
   if (state.clips.length) pickClip(state.clips[0]); else setTimeline(false);
   toast('success', `Opened ${loaded.length} file${loaded.length > 1 ? 's' : ''}`, main.meshes ? '' : 'No mesh found: showing the skeleton.');
 }
 function clearAll() {
   viewer.clear(); editor.setRig(null); bones.set(null); state.files = []; state.clips = []; state.clip = null;
-  showFile(null); listClips(); setTimeline(false); $('#emptyState').hidden = false; showBone();
+  showFile(null); listClips(); setTimeline(false); setEmpty(true); showBone();
 }
+// One primary action per screen (Tool Standard §2): while nothing is loaded the big Open in the
+// empty state is the primary; once a file is open the header Open takes that role. Clear only
+// makes sense when something is loaded.
+function setEmpty(empty) {
+  $('#emptyState').hidden = !empty;
+  $('#openBtn').classList.toggle('primary', !empty);
+  $('#clearBtn').disabled = empty;
+}
+setEmpty(true);
 
 function kv(dl, rows) { dl.innerHTML = ''; for (const [k, v] of rows) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dd.title = v; dl.append(dt, dd); } }
 function showFile(f) {
