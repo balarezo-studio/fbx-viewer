@@ -8,87 +8,105 @@
 </head><body>
 <header class="glass">
   <div class="brand"><img src="icon.svg" alt=""><div><b>FBX Viewer</b><small>BALAREZO STUDIO</small></div></div>
-  <button id="openBtn" class="primary" title="Open FBX, GLB, glTF or OBJ files (Ctrl+O). You can pick a model and its animations together.">Open…</button>
-  <button id="clearBtn" title="Remove everything from the viewer">Clear</button>
+  <button id="openBtn" class="primary" data-i18n="open">Open…</button>
+  <button id="clearBtn" data-i18n="clear">Clear</button>
   <span class="spacer"></span>
-  <nav class="seg" id="modeSeg" title="Gizmo mode">
-    <button data-mode="rotate" class="on" title="Rotate the selected bone (E)">Rotate</button>
-    <button data-mode="translate" title="Move the selected bone (W)">Move</button>
-  </nav>
-  <nav class="seg" id="spaceSeg" title="Gizmo space">
-    <button data-space="local" class="on" title="Gizmo follows the bone's own axes">Local</button>
-    <button data-space="world" title="Gizmo uses world axes">World</button>
-  </nav>
-  <button id="resetBoneBtn" title="Put the selected bone back to its original pose (Backspace)" disabled>Reset bone</button>
+  <div class="tools">
+    <nav class="seg" id="modeSeg" data-i18n-aria="gizmoMode" aria-label="Gizmo mode">
+      <button data-mode="rotate" class="on" data-i18n="rotate">Rotate</button>
+      <button data-mode="translate" data-i18n="move">Move</button>
+    </nav>
+    <span class="hinted">
+      <nav class="seg" id="spaceSeg" data-i18n-aria="gizmoSpace" aria-label="Gizmo space">
+        <button data-space="local" class="on" data-i18n="local">Local</button>
+        <button data-space="world" data-i18n="world">World</button>
+      </nav>
+      <span class="hint"><button type="button" class="bs-info" aria-describedby="tipSpace" data-i18n-aria="hintSpaceLabel" aria-label="About Local / World">i</button><span role="tooltip" id="tipSpace" class="tip glass" data-i18n="hintSpace"></span></span>
+    </span>
+    <span class="hinted">
+      <button id="resetBoneBtn" data-i18n="resetBone" disabled>Reset bone</button>
+      <span class="hint"><button type="button" class="bs-info" aria-describedby="tipReset" data-i18n-aria="hintResetLabel" aria-label="About Reset bone">i</button><span role="tooltip" id="tipReset" class="tip glass" data-i18n="hintReset"></span></span>
+    </span>
+  </div>
   <span class="spacer"></span>
-  <button id="focusBtn" title="Frame the model (F). Use it if you moved too far away.">Focus</button>
-  <button id="themeBtn" title="Light / dark">Dark</button>
-  <button id="helpBtn" class="icon" title="Controls">?</button>
+  <button id="focusBtn" data-i18n-aria="focus" aria-label="Focus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="2.5"/></svg><span data-i18n="focus">Focus</span></button>
+  <div class="seg lang" role="group" data-i18n-aria="lang" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="es" aria-pressed="false">ES</button>
+  </div>
+  <button id="themeBtn" class="icon" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+  </button>
+  <button id="helpBtn" class="icon" data-i18n-aria="help" data-i18n-title="help" aria-label="Controls" title="Controls">?</button>
 </header>
 
 <aside id="left" class="glass">
-  <div class="title">Bones <span id="boneCount" class="muted"></span></div>
-  <input id="boneSearch" type="search" placeholder="Search bones…" aria-label="Search bones" autocomplete="off">
-  <div id="boneTree" role="tree" aria-label="Bones"><div class="empty">Open a file to see its bones.</div></div>
+  <div class="title"><span data-i18n="bones">Bones</span> <span id="boneCount" class="muted"></span></div>
+  <input id="boneSearch" type="search" data-i18n-ph="searchBones" data-i18n-aria="searchBones" placeholder="Search bones…" aria-label="Search bones" autocomplete="off">
+  <div id="boneTree" role="tree" data-i18n-aria="bones" aria-label="Bones"><div class="empty" data-i18n="bonesEmpty">Open a file to see its bones.</div></div>
 </aside>
 
 <main id="viewport">
-  <div id="drop" hidden><div>Drop FBX, GLB, glTF or OBJ files</div></div>
+  <div id="drop" hidden><div data-i18n="drop">Drop FBX, GLB, glTF or OBJ files</div></div>
   <div id="emptyState">
     <img src="icon.svg" alt="">
-    <h2>Open any FBX</h2>
-    <p>Model, animations, or both. Drop files here or press <kbd>Ctrl</kbd>+<kbd>O</kbd>.</p>
-    <button class="primary" onclick="document.getElementById('openBtn').click()">Open…</button>
-    <div class="credit"><span>A free tool by</span><img class="logo" alt="Balarezo Studio"></div>
+    <h2 data-i18n="emptyTitle">Open any FBX</h2>
+    <p data-i18n-html="emptyText">Model, animations, or both. Drop files here or press <kbd>Ctrl</kbd>+<kbd>O</kbd>.</p>
+    <div class="actions">
+      <button class="primary" id="emptyOpenBtn" data-i18n="open">Open…</button>
+      <button id="sampleBtn" data-i18n="trySample">Try the Balarezo Bot</button>
+    </div>
+    <div class="credit"><span data-i18n="credit">A free tool by</span><img class="logo" alt="Balarezo Studio"></div>
   </div>
-  <div id="viewChips" class="glass pill">
-    <button data-toggle="mesh" class="on" title="Mesh (M)">Mesh</button>
-    <button data-toggle="bones" class="on" title="Skeleton (B)">Bones</button>
-    <button data-toggle="wire" title="Wireframe">Wire</button>
-    <button data-toggle="grid" class="on" title="Grid (G)">Grid</button>
+  <div id="viewChips" class="glass pill" role="group" data-i18n-aria="viewToggles" aria-label="View">
+    <button data-toggle="mesh" class="on" data-i18n="mesh">Mesh</button>
+    <button data-toggle="bones" class="on" data-i18n="bones">Bones</button>
+    <button data-toggle="wire" data-i18n="wire">Wire</button>
+    <button data-toggle="grid" class="on" data-i18n="grid">Grid</button>
   </div>
   <div id="camSpeed" class="glass pill" hidden></div>
 </main>
 
 <aside id="right" class="glass">
-  <div class="title">File</div>
+  <div class="title" data-i18n="file">File</div>
   <dl id="fileInfo" class="info"><dt>Nothing loaded</dt></dl>
-  <div class="title">Animations</div>
+  <div class="title" data-i18n="animations">Animations</div>
   <div id="animList"><div class="empty">No animations.</div></div>
-  <div class="title">Selected bone</div>
+  <div class="title" data-i18n="selectedBone">Selected bone</div>
   <dl id="boneInfo" class="info"><dt>Pick a bone in the list</dt></dl>
 </aside>
 
 <footer class="glass">
-  <button id="playBtn" class="icon" title="Play / pause (Space)" disabled>▶</button>
-  <input id="timeline" type="range" min="0" max="0" value="0" step="1" aria-label="Timeline" disabled>
+  <button id="playBtn" class="icon" data-i18n-aria="playPause" data-i18n-title="playPause" aria-label="Play / pause (Space)" title="Play / pause (Space)" disabled>▶</button>
+  <input id="timeline" type="range" min="0" max="0" value="0" step="1" data-i18n-aria="timeline" aria-label="Timeline" disabled>
   <span id="frameLabel" class="mono">—</span>
-  <span class="madeby" title="FBX Viewer is a free tool by Balarezo Studio"><span>by</span><img class="logo" alt="Balarezo Studio"></span>
-  <select id="speedSel" aria-label="Playback speed" title="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+  <span class="madeby"><span data-i18n="madeBy">by</span><img class="logo" alt="Balarezo Studio"></span>
+  <select id="speedSel" data-i18n-aria="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
 </footer>
 
 <dialog id="help" class="glass">
-  <h3>Viewport (Unreal style)</h3>
+  <h3 data-i18n="hViewport">Viewport (Unreal style)</h3>
   <table>
-    <tr><td>Right mouse + drag</td><td>Look around</td></tr>
-    <tr><td>Right mouse + <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Q</kbd><kbd>E</kbd></td><td>Fly · down / up · wheel = speed · Shift = faster</td></tr>
-    <tr><td>Left mouse + drag</td><td>Move forward / back and turn</td></tr>
-    <tr><td>Middle mouse + drag</td><td>Pan</td></tr>
-    <tr><td>Mouse wheel</td><td>Zoom</td></tr>
-    <tr><td><kbd>Alt</kbd> + Left / Right / Middle</td><td>Orbit / zoom / pan around the model</td></tr>
-    <tr><td><kbd>F</kbd></td><td>Focus the model (or the selected bone)</td></tr>
+    <tr><td data-i18n="hRmb"></td><td data-i18n="hRmbDo"></td></tr>
+    <tr><td data-i18n-html="hFly"></td><td data-i18n="hFlyDo"></td></tr>
+    <tr><td data-i18n="hLmb"></td><td data-i18n="hLmbDo"></td></tr>
+    <tr><td data-i18n="hMmb"></td><td data-i18n="hMmbDo"></td></tr>
+    <tr><td data-i18n="hWheel"></td><td data-i18n="hWheelDo"></td></tr>
+    <tr><td data-i18n-html="hAlt"></td><td data-i18n="hAltDo"></td></tr>
+    <tr><td><kbd>F</kbd></td><td data-i18n="hFDo"></td></tr>
   </table>
-  <h3>Bones</h3>
+  <h3 data-i18n="hBones">Bones</h3>
   <table>
-    <tr><td>Click a bone in the list</td><td>Select it and show the gizmo</td></tr>
-    <tr><td><kbd>E</kbd> / <kbd>W</kbd></td><td>Rotate / Move</td></tr>
-    <tr><td><kbd>Backspace</kbd></td><td>Reset the selected bone</td></tr>
-    <tr><td><kbd>Esc</kbd></td><td>Deselect</td></tr>
-    <tr><td><kbd>Space</kbd> · <kbd>←</kbd> <kbd>→</kbd></td><td>Play / pause · step one frame</td></tr>
+    <tr><td data-i18n="hClick"></td><td data-i18n="hClickDo"></td></tr>
+    <tr><td><kbd>E</kbd> / <kbd>W</kbd></td><td data-i18n="hEWDo"></td></tr>
+    <tr><td><kbd>Backspace</kbd></td><td data-i18n="hBackDo"></td></tr>
+    <tr><td><kbd>Esc</kbd></td><td data-i18n="hEscDo"></td></tr>
+    <tr><td><kbd>Space</kbd> · <kbd>←</kbd> <kbd>→</kbd></td><td data-i18n="hSpaceDo"></td></tr>
   </table>
-  <p class="muted">Edits are for looking only. Nothing is saved to your files.</p>
-  <div class="about"><img class="logo" alt="Balarezo Studio"><span class="muted">FBX Viewer 1.0 · Free and open source (MIT)</span></div>
-  <div class="row"><button class="primary" onclick="this.closest('dialog').close()">Close</button></div>
+  <p class="muted" data-i18n="hNote"></p>
+  <div class="about"><img class="logo" alt="Balarezo Studio"><span class="muted" data-i18n="about">FBX Viewer 1.0 · Free and open source (MIT)</span></div>
+  <div class="row"><button class="primary" onclick="this.closest('dialog').close()" data-i18n="close">Close</button></div>
 </dialog>
 <div id="toasts"></div>
 <input id="fileInput" type="file" accept=".fbx,.glb,.gltf,.obj" multiple hidden>

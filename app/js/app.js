@@ -4,12 +4,13 @@ import { Viewer } from './viewer.js';
 import { loadFile, SUPPORTED } from './loaders.js';
 import { BoneEditor } from './bone_editor.js';
 import { BoneList } from './bone_list.js';
+import { t, apply as applyI18n, setLang, onLang } from './i18n.js';
 
 const $ = s => document.querySelector(s);
 const viewer = new Viewer($('#viewport'));
 const editor = viewer.editor = new BoneEditor(viewer);
 const bones = new BoneList($('#boneTree'), $('#boneSearch'), $('#boneCount'));
-const state = { files: [], clips: [], clip: null };
+const state = { main: null, files: [], clips: [], clip: null };
 window.__fv = { viewer, editor, state };
 
 // ---------------------------------------------------------------- toasts
@@ -20,34 +21,54 @@ function toast(kind, title, text = '') {
 }
 
 // ---------------------------------------------------------------- open files
-async function open(fileList) {
+async function open(fileList, opts = {}) {
   const files = [...fileList].filter(f => SUPPORTED.includes(f.name.split('.').pop().toLowerCase()));
-  if (!files.length) return toast('warn', 'Nothing to open', 'Use FBX, GLB, glTF or OBJ files.');
+  if (!files.length) return toast('warn', t('nothingToOpen'), t('useFormats'));
   const loaded = [];
-  for (const f of files) { try { loaded.push(await loadFile(f)); } catch (e) { toast('error', `Could not open ${f.name}`, e.message || String(e)); } }
+  for (const f of files) { try { loaded.push(await loadFile(f)); } catch (e) { toast('error', t('couldNotOpen', { name: f.name }), e.message || String(e)); } }
   if (!loaded.length) return;
   // The model is the first file with a mesh; if there is none, the first skeleton (animation-only files).
   const main = loaded.find(l => l.meshes) || loaded.find(l => l.bones) || loaded[0];
   viewer.setModel(main.object); editor.setRig(main.object);
-  state.files = loaded; state.clips = loaded.flatMap(l => l.clips);
+  state.main = main; state.files = loaded; state.clips = loaded.flatMap(l => l.clips);
   bones.set(main.object); showFile(main); listClips();
-  $('#emptyState').hidden = true;
+  setEmpty(false);
   if (state.clips.length) pickClip(state.clips[0]); else setTimeline(false);
-  toast('success', `Opened ${loaded.length} file${loaded.length > 1 ? 's' : ''}`, main.meshes ? '' : 'No mesh found: showing the skeleton.');
+  if (opts.sample) toast('success', t('sampleOpened'), t('sampleHint'));
+  else toast('success', loaded.length > 1 ? t('openedN', { n: loaded.length }) : t('opened1'), main.meshes ? '' : t('noMesh'));
+}
+// Sample model: the studio's own Balarezo Bot (UE5 Manny skeleton names, textures stripped: the
+// viewer shows clay anyway), so a first-time user sees bones and the gizmo without hunting for a file.
+async function openSample() {
+  const btn = $('#sampleBtn'); btn.disabled = true;
+  try {
+    const r = await fetch('samples/balarezo-bot.glb'); if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    await open([new File([await r.blob()], 'balarezo-bot.glb', { type: 'model/gltf-binary' })], { sample: true });
+  } catch (e) { toast('error', t('sampleFailed'), e.message || String(e)); }
+  finally { btn.disabled = false; }
 }
 function clearAll() {
-  viewer.clear(); editor.setRig(null); bones.set(null); state.files = []; state.clips = []; state.clip = null;
-  showFile(null); listClips(); setTimeline(false); $('#emptyState').hidden = false; showBone();
+  viewer.clear(); editor.setRig(null); bones.set(null); state.main = null; state.files = []; state.clips = []; state.clip = null;
+  showFile(null); listClips(); setTimeline(false); setEmpty(true); showBone();
 }
+// One primary action per screen (Tool Standard §2): while nothing is loaded the big Open in the
+// empty state is the primary; once a file is open the header Open takes that role. Clear only
+// makes sense when something is loaded.
+function setEmpty(empty) {
+  $('#emptyState').hidden = !empty;
+  $('#openBtn').classList.toggle('primary', !empty);
+  $('#clearBtn').disabled = empty;
+}
+setEmpty(true);
 
 function kv(dl, rows) { dl.innerHTML = ''; for (const [k, v] of rows) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dd.title = v; dl.append(dt, dd); } }
 function showFile(f) {
-  if (!f) return kv($('#fileInfo'), [['Nothing loaded', '']]);
-  kv($('#fileInfo'), [['Model', f.name], ['Files', String(state.files.length)], ['Meshes', String(f.meshes)], ['Triangles', f.tris.toLocaleString()], ['Bones', String($('#boneTree .bone') ? document.querySelectorAll('#boneTree .bone').length : 0)]]);
+  if (!f) return kv($('#fileInfo'), [[t('nothingLoaded'), '']]);
+  kv($('#fileInfo'), [[t('model'), f.name], [t('files'), String(state.files.length)], [t('meshes'), String(f.meshes)], [t('triangles'), f.tris.toLocaleString()], [t('bones'), String(document.querySelectorAll('#boneTree .bone').length)]]);
 }
 function listClips() {
   const box = $('#animList'); box.innerHTML = '';
-  if (!state.clips.length) { box.innerHTML = '<div class="empty">No animations.</div>'; return; }
+  if (!state.clips.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = t('noAnims'); box.append(e); return; }
   state.clips.forEach(c => {
     const r = document.createElement('div'); r.className = 'anim'; r.title = c.userData?.file || '';
     r.innerHTML = '<span></span><span class="muted mono"></span>'; r.firstChild.textContent = c.name; r.lastChild.textContent = `${c.duration.toFixed(2)}s`;
@@ -57,7 +78,7 @@ function listClips() {
 function pickClip(c) {
   state.clip = c; state.clips.forEach(x => x._row?.classList.toggle('sel', x === c));
   const r = viewer.play(c); setTimeline(true); $('#playBtn').textContent = '❚❚';
-  if (r?.missing) toast('warn', `${r.missing} track${r.missing > 1 ? 's' : ''} ignored`, 'Some animated bones are not in this skeleton.');
+  if (r?.missing) toast('warn', r.missing > 1 ? t('tracksIgnoredN', { n: r.missing }) : t('tracksIgnored1'), t('tracksMissing'));
 }
 
 // ---------------------------------------------------------------- timeline
@@ -77,11 +98,11 @@ const fmt = v => v.toFixed(2);
 function showBone() {
   const b = editor.bone; $('#resetBoneBtn').disabled = !b;
   bones.mark(b, x => editor.isEdited(x));
-  if (!b) return kv($('#boneInfo'), [['Pick a bone in the list', '']]);
+  if (!b) return kv($('#boneInfo'), [[t('pickBone'), '']]);
   const e = new THREE.Euler().setFromQuaternion(b.quaternion), d = THREE.MathUtils.radToDeg;
-  kv($('#boneInfo'), [['Name', b.name], ['Parent', b.parent?.isBone ? b.parent.name : '—'],
-    ['Location', `${fmt(b.position.x)}, ${fmt(b.position.y)}, ${fmt(b.position.z)}`],
-    ['Rotation', `${fmt(d(e.x))}°, ${fmt(d(e.y))}°, ${fmt(d(e.z))}°`], ['Edited', editor.isEdited(b) ? 'Yes' : 'No']]);
+  kv($('#boneInfo'), [[t('name'), b.name], [t('parent'), b.parent?.isBone ? b.parent.name : '—'],
+    [t('location'), `${fmt(b.position.x)}, ${fmt(b.position.y)}, ${fmt(b.position.z)}`],
+    [t('rotation'), `${fmt(d(e.x))}°, ${fmt(d(e.y))}°, ${fmt(d(e.z))}°`], [t('edited'), editor.isEdited(b) ? t('yes') : t('no')]]);
 }
 bones.onSelect = b => editor.select(b === editor.bone ? null : b);
 editor.onChange = () => showBone();
@@ -95,11 +116,13 @@ $('#resetBoneBtn').onclick = () => editor.reset();
 // ---------------------------------------------------------------- view toggles, focus, theme, help
 document.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => { b.classList.toggle('on'); viewer.setToggle(b.dataset.toggle, b.classList.contains('on')); });
 $('#focusBtn').onclick = () => viewer.focus();
-const syncTheme = () => $('#themeBtn').textContent = document.documentElement.dataset.theme === 'light' ? 'Light' : 'Dark';
+// The theme button names the action (the theme you switch to), not the current state.
+const syncTheme = () => { const l = t(document.documentElement.dataset.theme === 'light' ? 'themeToDark' : 'themeToLight'); $('#themeBtn').setAttribute('aria-label', l); $('#themeBtn').title = l; };
 $('#themeBtn').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem('fv.theme', r.dataset.theme); } catch (e) {} syncTheme(); };
 syncTheme();
 $('#helpBtn').onclick = () => $('#help').showModal();
-$('#openBtn').onclick = () => $('#fileInput').click();
+$('#openBtn').onclick = $('#emptyOpenBtn').onclick = () => $('#fileInput').click();
+$('#sampleBtn').onclick = openSample;
 $('#fileInput').onchange = e => { open(e.target.files); e.target.value = ''; };
 $('#clearBtn').onclick = clearAll;
 
@@ -113,7 +136,7 @@ addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('#drop').hi
 // camera speed readout while flying
 viewer.controls.onChange = () => {
   const c = viewer.controls; if (!c.flying) return;
-  $('#camSpeed').textContent = `Camera speed ${c.speed.toFixed(2)}×`; $('#camSpeed').hidden = false;
+  $('#camSpeed').textContent = t('camSpeed', { n: c.speed.toFixed(2) }); $('#camSpeed').hidden = false;
   clearTimeout(viewer._sp); viewer._sp = setTimeout(() => $('#camSpeed').hidden = true, 900);
 };
 
@@ -130,3 +153,15 @@ addEventListener('keydown', e => {
   };
   if (map[k]) { e.preventDefault(); map[k](); }
 });
+
+// ---------------------------------------------------------------- language (EN | ES, always visible)
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+onLang(() => { syncTheme(); showFile(state.main); if (!state.clips.length) listClips(); showBone(); if (!state.main) bones.set(null); else if (!bones.rows.size) bones.empty(t('bonesNone')); });
+applyI18n(); syncTheme(); showFile(null); listClips(); showBone();
+
+// ---------------------------------------------------------------- (i) hints: hover / focus show them via CSS, tap toggles
+document.querySelectorAll('.hint .bs-info').forEach(b => b.onclick = e => {
+  e.stopPropagation(); const h = b.parentElement, was = h.classList.contains('open');
+  document.querySelectorAll('.hint.open').forEach(x => x.classList.remove('open')); h.classList.toggle('open', !was);
+});
+addEventListener('click', () => document.querySelectorAll('.hint.open').forEach(x => x.classList.remove('open')));
