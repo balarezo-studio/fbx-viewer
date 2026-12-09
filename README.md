@@ -19,6 +19,9 @@ Open a model, its animations, or animation-only files, browse the skeleton, and 
 - **Unreal Engine style navigation**: RMB + WASD/QE to fly, LMB to move/turn, MMB to pan, Alt + mouse to orbit, **F** to focus.
 - Axis gizmo in the corner (X red, Y green, Z blue, Z up like Unreal).
 - Timeline, play / pause, speed, frame stepping. Light and dark themes.
+- **English and Spanish**: the EN | ES switch is always in the header; it remembers your choice and starts in Spanish when your system is in Spanish.
+- **Sample model**: no file at hand? *Try the Balarezo Bot* loads the studio's own test character (UE5 Manny bone names, 87 bones, clay preview) so you can try bones and the gizmo right away. It ships inside the app (`app/samples/balarezo-bot.glb`, ~350 KB, made by Balarezo Studio).
+- Short (i) hints only where a control needs explaining (Local / World, Reset bone). Works from a small 800 × 600 window up to 3440 px ultrawide.
 - ~4 MB single executable on Windows (uses the system WebView2).
 
 ## Download

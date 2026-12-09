@@ -1,4 +1,5 @@
 // bone_list — left panel: hierarchy of bones with search. Emits onSelect(bone).
+import { t } from './i18n.js';
 export class BoneList {
   constructor(tree, search, count) {
     this.tree = tree; this.search = search; this.count = count; this.rows = new Map(); this.onSelect = () => {};
@@ -6,7 +7,7 @@ export class BoneList {
   }
   set(root) {
     this.rows.clear(); this.tree.innerHTML = '';
-    if (!root) { this.tree.innerHTML = '<div class="empty">Open a file to see its bones.</div>'; this.count.textContent = ''; return; }
+    if (!root) { this.empty(t('bonesEmpty')); this.count.textContent = ''; return; }
     const frag = document.createDocumentFragment(), seen = new Set();
     const walk = (n, depth) => {
       const isBone = n.isBone && !seen.has(n.name);
@@ -21,9 +22,10 @@ export class BoneList {
     };
     walk(root, 0); this.tree.append(frag);
     this.count.textContent = `· ${this.rows.size}`;
-    if (!this.rows.size) this.tree.innerHTML = '<div class="empty">This file has no bones.</div>';
+    if (!this.rows.size) this.empty(t('bonesNone'));
     this.filter();
   }
+  empty(text) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = text; this.tree.replaceChildren(e); }
   filter() {
     const q = this.search.value.trim().toLowerCase();
     for (const [b, r] of this.rows) { r.hidden = !!q && !b.name.toLowerCase().includes(q); r.style.paddingLeft = q ? '8px' : r.dataset.pad; }
