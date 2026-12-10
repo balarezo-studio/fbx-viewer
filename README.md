@@ -29,7 +29,7 @@ Get the latest version from [Releases](https://github.com/balarezo-studio/fbx-vi
 
 **Platform: Windows 10 / 11.** The macOS build is **experimental**: it is built automatically with every release, but it is not tested or supported yet.
 
-Windows builds are code-signed: free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org) (see [CODE_SIGNING.md](CODE_SIGNING.md)).
+The Windows exe is **not code-signed yet**: signing through SignPath Foundation is in progress (see [CODE_SIGNING.md](CODE_SIGNING.md)). Until then, Windows SmartScreen warns on the first run: *More info → Run anyway*.
 - **Windows**: `FBXViewer.exe` — run it, no install needed.
 - **macOS (experimental)**: `FBXViewer-macOS.zip` — not tested or supported yet. Unzip, move to Applications. First launch: System Settings → Privacy & Security → *Open Anyway*.
 
@@ -40,7 +40,7 @@ Releases are built by GitHub Actions from this repository (`.github/workflows/re
     ./build.sh
 
 ## Code signing & privacy
-Free code signing provided by SignPath.io, certificate by SignPath Foundation — see [CODE_SIGNING.md](CODE_SIGNING.md).
+Code signing (SignPath.io, certificate by SignPath Foundation) is in progress; releases are not signed yet. The policy that will apply is in [CODE_SIGNING.md](CODE_SIGNING.md).
 FBX Viewer works fully offline and never sends your files or any data anywhere.
 
 ## License

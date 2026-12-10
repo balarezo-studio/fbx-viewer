@@ -2,6 +2,8 @@
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
+**Status (2026-12-10): in progress.** The SignPath project is not approved yet, so released executables (v1.0.0, v1.0.1) are unsigned. This policy applies from the first signed release.
+
 ## Team roles
 - Committers and reviewers: [Diego Balarezo](https://github.com/DABS24)
 - Approvers: [Diego Balarezo](https://github.com/DABS24)
