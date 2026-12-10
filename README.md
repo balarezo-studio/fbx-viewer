@@ -8,7 +8,7 @@
 
 # FBX Viewer
 
-A free, lightweight viewer for **FBX, GLB, glTF and OBJ** files, by **Balarezo Studio**.
+A free, lightweight viewer for **FBX, GLB, glTF and OBJ** files, by **Balarezo Studio**. For **Windows** (a macOS build is available as experimental).
 Open a model, its animations, or animation-only files, browse the skeleton, and rotate or move any bone with a gizmo.
 
 ![FBX Viewer](docs/screenshot.png)
@@ -27,9 +27,11 @@ Open a model, its animations, or animation-only files, browse the skeleton, and 
 ## Download
 Get the latest version from [Releases](https://github.com/balarezo-studio/fbx-viewer/releases/latest).
 
+**Platform: Windows 10 / 11.** The macOS build is **experimental**: it is built automatically with every release, but it is not tested or supported yet.
+
 Windows builds are code-signed: free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org) (see [CODE_SIGNING.md](CODE_SIGNING.md)).
 - **Windows**: `FBXViewer.exe` — run it, no install needed.
-- **macOS**: `FBXViewer-macOS.zip` — unzip, move to Applications. First launch: System Settings → Privacy & Security → *Open Anyway*.
+- **macOS (experimental)**: `FBXViewer-macOS.zip` — not tested or supported yet. Unzip, move to Applications. First launch: System Settings → Privacy & Security → *Open Anyway*.
 
 ## Build
 Releases are built by GitHub Actions from this repository (`.github/workflows/release.yml`). To build locally:
