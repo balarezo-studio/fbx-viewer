@@ -1,9 +1,9 @@
 # Builds FBX Viewer from a tagged commit and publishes a GitHub Release.
 # Windows exe is code-signed through SignPath Foundation (free for open source) once the project is approved.
 name: release
+# Only "release: published" (plus manual runs): a release made in the GitHub UI also pushes its
+# tag, and with both triggers the build ran twice and appended the notes twice (v1.0.1).
 on:
-  push:
-    tags: ["v*"]
   release:
     types: [published]
   workflow_dispatch:
@@ -52,5 +52,6 @@ jobs:
           files: |
             dist/FBXViewer.exe
             dist/FBXViewer-macOS.zip
-          generate_release_notes: true
+          # The release already has its notes; generating them again duplicates the body.
+          generate_release_notes: ${{ github.event_name != 'release' }}
           tag_name: ${{ github.event.release.tag_name || github.ref_name }}
