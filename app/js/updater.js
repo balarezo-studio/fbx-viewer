@@ -4,7 +4,6 @@
 import { VERSION, RELEASE_API, RELEASE_FILES } from './build.js';
 import { exePath, fileFor, isNewer, readRelease } from './update_core.js';
 import { call, exists, isWindowsApp, openPage, readFile, run } from './native.js';
-import { getPref, setPref, loaded } from './prefs.js';
 import { t, onLang } from './i18n.js';
 
 const $ = s => document.querySelector(s);
@@ -109,11 +108,7 @@ export async function startUpdater() {
   $('#checkBtn').onclick = () => check(true);
   $('#updateClose').onclick = () => show(status, null);
   $('#updateNews').onclick = () => openPage(`https://github.com/balarezo-studio/fbx-viewer/releases/tag/v${release.version}`);
-  const auto = $('#autoUpdate');
-  auto.onchange = () => setPref('autoUpdate', auto.checked ? 'on' : 'off');
   onLang(paint); paint();
-  await loaded; auto.checked = getPref('autoUpdate') !== 'off';
   await locate().catch(() => {});
-  if (auto.checked) check(false);
   cleanUp().catch(() => {});
 }

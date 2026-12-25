@@ -16,12 +16,13 @@ Open a model, its animations, or animation-only files, browse the skeleton, and 
 ## Features
 - Open or drag & drop FBX / GLB / glTF / OBJ — model, animations or both (animation-only files show the skeleton).
 - Bone hierarchy with search; select a bone to **rotate or move** it (local / world gizmo). Edits stay on top of the playing animation. Nothing is written to your files.
-- **Unreal Engine style navigation**: RMB + WASD/QE to fly, LMB to move/turn, MMB to pan, Alt + mouse to orbit, **F** to focus.
+- **Unreal Engine style navigation**: RMB + WASD/QE to fly, LMB to move/turn, MMB to pan, Alt + mouse to orbit, **F** to center the model.
 - Axis gizmo in the corner (X red, Y green, Z blue, Z up like Unreal).
 - Timeline, play / pause, speed, frame stepping. Light and dark themes.
 - **English and Spanish**: the EN | ES switch is always in the header; it remembers your choice and starts in Spanish when your system is in Spanish.
-- **Sample model**: no file at hand? *Try the Balarezo Bot* loads the studio's own test character (UE5 Manny bone names, 87 bones, clay preview) so you can try bones and the gizmo right away. It ships inside the app (`app/samples/balarezo-bot.glb`, ~350 KB, made by Balarezo Studio; the model is CC BY-NC-ND 4.0, not MIT: see [app/samples/LICENSE.md](app/samples/LICENSE.md)).
-- Short (i) hints only where a control needs explaining (Local / World, Reset bone). Works from a small 800 × 600 window up to 3440 px ultrawide.
+- **Sample model**: no file at hand? *Try a sample robot* loads the Balarezo Bot, the studio's own test character (UE5 Manny bone names, 87 bones, clay preview) so you can try bones and the gizmo right away. It ships inside the app (`app/samples/balarezo-bot.glb`, ~350 KB, made by Balarezo Studio; the model is CC BY-NC-ND 4.0, not MIT: see [app/samples/LICENSE.md](app/samples/LICENSE.md)).
+- **Made to be understood without help**: the first screen only shows how to open a file, the bone tools appear when you pick a bone, and problems are explained in plain words with what to do next.
+- Short (i) hints only where a control needs explaining (Local / World, Undo changes). Works from a small 800 × 600 window up to 3440 px ultrawide.
 - On Windows, an installer (~2 MB) or a portable single executable (~4 MB). Both use the system WebView2.
 
 ## Download

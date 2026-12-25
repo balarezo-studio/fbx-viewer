@@ -1,9 +1,9 @@
-// prefs — theme, language and automatic updates. The app opens on a different local port each time, and
+// prefs — theme and language. The app opens on a different local port each time, and
 // for the browser every port is a new site with an empty localStorage: that is why they also go to a file
 // (%APPDATA%\com.balarezostudio.fbxviewer), which the installed app and the portable share.
 import { call } from './native.js';
 
-const KEYS = ['theme', 'lang', 'autoUpdate'];
+const KEYS = ['theme', 'lang'];
 let saved = {};
 try { for (const k of KEYS) { const v = localStorage.getItem(`fv.${k}`); if (v !== null) saved[k] = v; } } catch (e) { /* no storage */ }
 
