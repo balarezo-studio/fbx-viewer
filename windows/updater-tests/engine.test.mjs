@@ -14,7 +14,7 @@ const opens = windows || existsSync('/proc/sys/fs/binfmt_misc/CLR');
 const dist = join(import.meta.dirname, '..', 'dist'), engine = join(dist, 'studio-updater.exe');
 const work = mkdtempSync(join(tmpdir(), 'studio updater ')); // a space on purpose
 const app = join(work, 'installed app'), usb = join(work, 'usb'), data = join(work, 'data'), feed = join(work, 'feed');
-const env = { ...process.env, FAKE_APP_FOLDER: work, LOCALAPPDATA: data, XDG_DATA_HOME: data };
+const env = { ...process.env, FAKE_APP_FOLDER: work };
 const config = join(work, 'update.config.json');
 const KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\StudioUpdaterTest';
 const asked = [];
@@ -32,7 +32,7 @@ function build(folder, version, music) {
 const pack = (...args) => execFileSync(process.execPath, [join(dist, 'pack.mjs'), ...args], { stdio: 'pipe' });
 
 function run(command, args = [], { portable = false, stopAt } = {}) {
-  const words = [command, '--state', join(app, 'updater.json'), ...(portable ? ['--file', join(usb, 'My App.exe')] : []), ...args];
+  const words = [command, '--state', join(app, 'updater.json'), '--updates', data, ...(portable ? ['--file', join(usb, 'My App.exe')] : []), ...args];
   const program = join(app, 'studio-updater.exe');
   const child = windows ? spawn(program, words, { env }) : spawn('mono', [program, ...words], { env });
   const events = [];
@@ -41,8 +41,8 @@ function run(command, args = [], { portable = false, stopAt } = {}) {
     text += t;
     for (let i; (i = text.indexOf('\n')) >= 0; text = text.slice(i + 1)) { events.push(JSON.parse(text.slice(0, i))); if (stopAt?.(events.at(-1))) child.kill(); }
   });
-  // With mono, the copy that waits keeps the output open, so "close" would never come.
-  return new Promise((resolve) => child.on(windows ? 'close' : 'exit', () => setTimeout(() => resolve(events), 50)));
+  // The copy that waits can keep the output open, and then "close" never comes.
+  return new Promise((resolve) => { child.on('close', () => resolve(events)); child.on('exit', () => setTimeout(() => resolve(events), 300)); });
 }
 const last = async (...args) => (await run(...args)).at(-1);
 const until = async (ready, what) => { for (let i = 0; i < 200; i++) { if (ready()) return; await new Promise((r) => setTimeout(r, 100)); } assert.fail(`Waited too long: ${what}`); };
@@ -71,7 +71,7 @@ before(async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   env.STUDIO_UPDATER_TEST_PORT = String(server.address().port);
 });
-after(() => { server.close(); if (windows) try { execFileSync('reg', ['delete', KEY, '/f'], { stdio: 'pipe' }); } catch { /* it was never made */ } });
+after(() => { writeFileSync(join(work, 'close.txt'), ''); server.close(); if (windows) try { execFileSync('reg', ['delete', KEY, '/f'], { stdio: 'pipe' }); } catch { /* it was never made */ } });
 beforeEach(() => {
   broken = null; asked.length = 0;
   for (const f of [app, usb, data, join(work, 'opened.txt'), join(work, 'close.txt')]) rmSync(f, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 });
@@ -146,8 +146,7 @@ test('swaps the files, and says so the next time', { skip: windows }, async () =
 test('a problem in the middle puts the old version back', async () => {
   await run('check'); await run('install');
   const before = readdirSync(app).sort();
-  const folder = join(data, 'Balarezo Studio', 'Updates', 'fbx-viewer');
-  const files = join(folder, readdirSync(folder).find((f) => !f.includes('.')), 'files');
+  const files = join(data, readdirSync(data).find((f) => !f.includes('.')), 'files');
   writeFileSync(join(files, 'studio-updater.exe'), 'changed after the check');
   await run('swap');
   assert.deepEqual(readdirSync(app).filter((f) => f !== '.update-old').sort(), before);

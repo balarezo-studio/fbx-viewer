@@ -124,7 +124,8 @@ try {
   await closeAll();
   execFileSync(join(folder, 'Uninstall.exe'), ['/S']);
   await until('the uninstaller', () => !existsSync(join(folder, 'Uninstall.exe')));
-  await until('the folder gone', () => !existsSync(folder), 15); ok('uninstalling after an update leaves nothing');
+  // test.ps1 leaves a file of the person there, on purpose.
+  await until('nothing of ours left', () => !existsSync(folder) || readdirSync(folder).every(f => f === 'mine.txt'), 15); ok('uninstalling after an update leaves nothing');
 
   // 3. Portable, with another name, and new terms in the update.
   asked.length = 0; newTerms = true;
@@ -147,6 +148,7 @@ try {
   const say = (what, cmd) => { try { console.log(what, execFileSync('powershell', ['-NoProfile', '-Command', `${cmd}; exit 0`]).toString().trim()); } catch (x) { console.log(what, String(x)); } };
   say('processes:', 'Get-CimInstance Win32_Process | Where-Object { $_.Name -match "FBXViewer|My Viewer|studio-updater|webview" } | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)".Substring(0, [Math]::Min(900, "$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)".Length)) }');
   say('debug port:', 'Get-ChildItem $env:APPDATA -Recurse -Filter DevToolsActivePort -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName; Get-Content $_.FullName }; Get-NetTCPConnection -State Listen | Where-Object LocalPort -gt 9000 | ForEach-Object { "$($_.LocalAddress) $($_.LocalPort) $($_.OwningProcess)" }');
+  say('folder:', `Get-ChildItem '${folder}' -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object FullName`);
   try { console.log(readFileSync(join(process.env.LOCALAPPDATA, 'Balarezo Studio', 'Updates', 'fbx-viewer', 'updates.log'), 'utf8')); } catch { /* no log */ }
   try { const b = await chromium.connectOverCDP(`http://127.0.0.1:${DEBUG}`); for (const p of b.contexts().flatMap(c => c.pages())) console.log(await p.evaluate(() => [window.NL_PID, window.NL_ARGS, window.NL_PATH, document.querySelector('#appVersion')?.textContent, document.activeElement?.shadowRoot?.textContent.slice(-400)])); } catch (x) { console.log(String(x)); }
 }
