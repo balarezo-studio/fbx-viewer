@@ -1,12 +1,13 @@
 import * as ResEdit from 'resedit'; import * as PE from 'pe-library'; import fs from 'fs';
-const [exe, ico, out] = process.argv.slice(2);
+const [exe, ico, out, version] = process.argv.slice(2);
+const [major, minor, patch] = version.split('.').map(Number);
 const e = PE.NtExecutable.from(fs.readFileSync(exe), { ignoreCert: true }); const res = PE.NtExecutableResource.from(e);
 const icon = ResEdit.Data.IconFile.from(fs.readFileSync(ico));
 const groups = ResEdit.Resource.IconGroupEntry.fromEntries(res.entries);
 const id = groups.length ? groups[0].id : 1, lang = groups.length ? groups[0].lang : 1033;
 ResEdit.Resource.IconGroupEntry.replaceIconsForResource(res.entries, id, lang, icon.icons.map(i => i.data));
 const vi = ResEdit.Resource.VersionInfo.fromEntries(res.entries)[0] || ResEdit.Resource.VersionInfo.createEmpty();
-vi.setFileVersion(1,0,0,0); vi.setProductVersion(1,0,0,0);
+vi.setFileVersion(major, minor, patch, 0, 1033); vi.setProductVersion(major, minor, patch, 0, 1033);
 vi.setStringValues({ lang: 1033, codepage: 1200 }, { FileDescription: 'FBX Viewer', ProductName: 'FBX Viewer', CompanyName: 'Balarezo Studio', LegalCopyright: '© Balarezo Studio', OriginalFilename: 'FBXViewer.exe', InternalName: 'FBXViewer' });
 vi.outputToResourceEntries(res.entries); res.outputResource(e); fs.writeFileSync(out, Buffer.from(e.generate()));
 console.log('icon set', id, lang);
