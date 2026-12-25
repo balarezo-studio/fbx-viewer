@@ -171,3 +171,5 @@ button.bs-info:hover{color:var(--text)}
   .madeby{display:none}
   #tipReset{left:auto;right:0;transform:none}
 }
+/* Over the dark backdrop the light glass turns grey and the text is hard to read. */
+:root[data-theme="light"] dialog{background:rgba(250,248,249,.97)}
