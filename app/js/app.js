@@ -4,7 +4,9 @@ import { Viewer } from './viewer.js';
 import { loadFile, SUPPORTED } from './loaders.js';
 import { BoneEditor } from './bone_editor.js';
 import { BoneList } from './bone_list.js';
-import { t, apply as applyI18n, setLang, onLang } from './i18n.js';
+import { t, apply as applyI18n, setLang, onLang, lang } from './i18n.js';
+import { getPref, setPref, loaded } from './prefs.js';
+import { startUpdater } from './updater.js';
 
 const $ = s => document.querySelector(s);
 const viewer = new Viewer($('#viewport'));
@@ -118,9 +120,10 @@ document.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => { b.cl
 $('#focusBtn').onclick = () => viewer.focus();
 // The theme button names the action (the theme you switch to), not the current state.
 const syncTheme = () => { const l = t(document.documentElement.dataset.theme === 'light' ? 'themeToDark' : 'themeToLight'); $('#themeBtn').setAttribute('aria-label', l); $('#themeBtn').title = l; };
-$('#themeBtn').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem('fv.theme', r.dataset.theme); } catch (e) {} syncTheme(); };
+$('#themeBtn').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light'; setPref('theme', r.dataset.theme); syncTheme(); };
 syncTheme();
 $('#helpBtn').onclick = () => $('#help').showModal();
+$('#helpClose').onclick = () => $('#help').close();
 $('#openBtn').onclick = $('#emptyOpenBtn').onclick = () => $('#fileInput').click();
 $('#sampleBtn').onclick = openSample;
 $('#fileInput').onchange = e => { open(e.target.files); e.target.value = ''; };
@@ -158,6 +161,12 @@ addEventListener('keydown', e => {
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 onLang(() => { syncTheme(); showFile(state.main); if (!state.clips.length) listClips(); showBone(); if (!state.main) bones.set(null); else if (!bones.rows.size) bones.empty(t('bonesNone')); });
 applyI18n(); syncTheme(); showFile(null); listClips(); showBone();
+// The choices of the last time come from a file, a moment after the page.
+loaded.then(() => {
+  if (getPref('theme')) { document.documentElement.dataset.theme = getPref('theme'); syncTheme(); }
+  if (getPref('lang') && getPref('lang') !== lang) setLang(getPref('lang'));
+});
+startUpdater();
 
 // ---------------------------------------------------------------- (i) hints: hover / focus show them via CSS, tap toggles
 document.querySelectorAll('.hint .bs-info').forEach(b => b.onclick = e => {

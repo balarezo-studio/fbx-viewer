@@ -1,10 +1,13 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><title>FBX Viewer — Balarezo Studio</title>
+<!-- The page can only talk to itself and to GitHub's list of versions. A file someone opens cannot load or run anything else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GqsWfEjHm73zbHa7lGbVXfv95jxypKuCtjd6kntjIRA='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: data: ws://localhost:* ws://127.0.0.1:* https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon.svg">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <link rel="stylesheet" href="theme.css">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("fv.theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<script src="js/theme_first.js"></script>
+<script src="__neutralino_globals.js"></script>
 </head><body>
 <header class="glass">
   <div class="brand"><img src="icon.svg" alt=""><div><b>FBX Viewer</b><small>BALAREZO STUDIO</small></div></div>
@@ -105,10 +108,23 @@
     <tr><td><kbd>Space</kbd> · <kbd>←</kbd> <kbd>→</kbd></td><td data-i18n="hSpaceDo"></td></tr>
   </table>
   <p class="muted" data-i18n="hNote"></p>
-  <div class="about"><img class="logo" alt="Balarezo Studio"><span class="muted" data-i18n="about">FBX Viewer 1.0 · Free and open source (MIT)</span></div>
-  <div class="row"><button class="primary" onclick="this.closest('dialog').close()" data-i18n="close">Close</button></div>
+  <h3 data-i18n="updates">Updates</h3>
+  <div class="updates">
+    <div class="line"><span id="appVersion"></span><button type="button" id="checkBtn" data-i18n="checkUpdates">Check for updates</button><span id="updateStatus" class="muted" role="status"></span></div>
+    <label class="line"><input type="checkbox" role="switch" class="switch" id="autoUpdate" checked><span data-i18n="autoUpdates">Check for updates when the app opens</span></label>
+    <p class="muted" data-i18n="updatesPrivacy"></p>
+  </div>
+  <div class="about"><img class="logo" alt="Balarezo Studio"><span class="muted" data-i18n="about">Free and open source (MIT)</span></div>
+  <div class="row"><button class="primary" id="helpClose" data-i18n="close">Close</button></div>
 </dialog>
-<div id="toasts"></div>
+<div id="corner">
+  <section id="updateCard" class="glass" role="status" hidden>
+    <b id="updateText"></b>
+    <div class="line"><button type="button" id="updateBtn"></button><button type="button" id="updateNews" class="link" data-i18n="whatsNew">What’s new</button></div>
+    <button type="button" id="updateClose" class="icon" data-i18n-aria="close" aria-label="Close">×</button>
+  </section>
+  <div id="toasts"></div>
+</div>
 <input id="fileInput" type="file" accept=".fbx,.glb,.gltf,.obj" multiple hidden>
 <script type="module" src="js/app.js"></script>
 </body></html>

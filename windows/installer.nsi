@@ -5,11 +5,12 @@ Unicode true
 !include MUI2.nsh
 !include FileFunc.nsh
 !include LogicLib.nsh
+!include Sections.nsh
 !include WinVer.nsh
 !include x64.nsh
 
 !ifndef VERSION
-  !error "Pass -DVERSION=x.y.z (windows/build-installer.sh does it)"
+  !error "Pass -DVERSION=x.y.z, -DSOURCE=<exe> and -DOUT=<installer> (windows/build-installer.sh does it)"
 !endif
 !define NAME "FBX Viewer"
 !define EXE "FBXViewer.exe"
@@ -17,7 +18,7 @@ Unicode true
 !define WEBVIEW "Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 
 Name "${NAME}"
-OutFile "..\dist\FBXViewer-Setup.exe"
+OutFile "${OUT}"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
@@ -62,13 +63,7 @@ BrandingText "Balarezo Studio"
 !insertmacro TEXT T_WEBVIEW "FBX Viewer needs Microsoft Edge WebView2, which is missing on this computer. Open its download page?" "FBX Viewer necesita Microsoft Edge WebView2, que falta en este equipo. ¿Abrir su página de descarga?"
 !insertmacro TEXT T_RUNNING "Close FBX Viewer and try again." "Cierra FBX Viewer e inténtalo de nuevo."
 
-Function .onInit
-  ${IfNot} ${RunningX64}
-  ${OrIfNot} ${AtLeastWin10}
-    MessageBox MB_ICONSTOP|MB_OK "$(T_WINDOWS)" /SD IDOK
-    Abort
-  ${EndIf}
-FunctionEnd
+Var Updated   ; 1 when the app runs it to update itself
 
 ; Windows locks the exe of a running program: deleting it is how we know that it is closed.
 !macro CLOSED_CHECK
@@ -85,9 +80,20 @@ FunctionEnd
 
 Section "$(T_APP)" SecApp
   SectionIn RO
-  !insertmacro CLOSED_CHECK
+  ${If} $Updated = 1
+    ; The app that asked for the update may still be closing, or have a second window open. Windows does not let
+    ; anyone write over a running exe, but it does let it be renamed. The new version deletes the .old one.
+    Delete "$INSTDIR\${EXE}.old"
+    ClearErrors
+    Rename "$INSTDIR\${EXE}" "$INSTDIR\${EXE}.old"
+    ${If} ${Errors}
+      Abort
+    ${EndIf}
+  ${Else}
+    !insertmacro CLOSED_CHECK
+  ${EndIf}
   SetOutPath "$INSTDIR"
-  File "..\dist\${EXE}"
+  File "/oname=${EXE}" "${SOURCE}"
   SetOutPath "$INSTDIR\licenses"
   File "/oname=FBXViewer.txt" "..\LICENSE"
   File "..\THIRD_PARTY_NOTICES.md"
@@ -128,9 +134,47 @@ Section "$(T_DESKTOP)" SecDesktop
   CreateShortcut "$DESKTOP\${NAME}.lnk" "$INSTDIR\${EXE}"
 SectionEnd
 
+; With /UPDATED (the app runs it that way, silently, after "Update and restart") it opens the app at the end.
+Function .onInit
+  StrCpy $Updated 0
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/UPDATED" $1
+  ${IfNot} ${Errors}
+    StrCpy $Updated 1
+  ${EndIf}
+  ${IfNot} ${RunningX64}
+  ${OrIfNot} ${AtLeastWin10}
+    MessageBox MB_ICONSTOP|MB_OK "$(T_WINDOWS)" /SD IDOK
+    Abort
+  ${EndIf}
+  ; An update does not bring back a desktop icon that the person removed.
+  ${If} $Updated = 1
+    !insertmacro UnselectSection ${SecDesktop}
+  ${EndIf}
+FunctionEnd
+
+Function .onInstSuccess
+  ${If} $Updated = 1
+    Exec '"$INSTDIR\${EXE}"'
+  ${EndIf}
+FunctionEnd
+
+; An update that fails halfway leaves the version that was there, and opens it.
+Function .onInstFailed
+  ${If} $Updated = 1
+    ${If} ${FileExists} "$INSTDIR\${EXE}.old"
+      Delete "$INSTDIR\${EXE}"
+      Rename "$INSTDIR\${EXE}.old" "$INSTDIR\${EXE}"
+    ${EndIf}
+    Exec '"$INSTDIR\${EXE}"'
+  ${EndIf}
+FunctionEnd
+
 ; Removes only what the installer wrote: the chosen folder may hold files of the person.
 Section "Uninstall"
   !insertmacro CLOSED_CHECK
+  Delete "$INSTDIR\${EXE}.old"
   Delete "$INSTDIR\licenses\FBXViewer.txt"
   Delete "$INSTDIR\licenses\THIRD_PARTY_NOTICES.md"
   Delete "$INSTDIR\licenses\Balarezo-Bot-sample.md"

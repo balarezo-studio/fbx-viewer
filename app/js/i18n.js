@@ -2,6 +2,8 @@
 // Static markup is tagged with data-i18n (text), data-i18n-html (trusted markup from this file only),
 // data-i18n-aria, data-i18n-ph and data-i18n-title; dynamic text calls t(). Spanish is Peru neutral
 // (tú, never voseo); Unreal terms stay as they are.
+import { getPref, setPref } from './prefs.js';
+
 const DICT = {
   en: {
     open: 'Open…', clear: 'Clear', rotate: 'Rotate', move: 'Move', local: 'Local', world: 'World',
@@ -37,7 +39,14 @@ const DICT = {
     hEWDo: 'Rotate / Move', hBackDo: 'Reset the selected bone', hEscDo: 'Deselect',
     hSpaceDo: 'Play / pause · step one frame',
     hNote: 'Edits are for looking only. Nothing is saved to your files.',
-    about: 'FBX Viewer 1.0 · Free and open source (MIT)', close: 'Close',
+    about: 'Free and open source (MIT)', close: 'Close',
+    // Updates: the same words as Dev Clips.
+    updates: 'Updates', version: 'Version {v}', checkUpdates: 'Check for updates', autoUpdates: 'Check for updates when the app opens',
+    updatesPrivacy: 'Only asks GitHub for the latest version. Your files and data never leave your computer.',
+    updateReady: 'Version {v} is available', updateNow: 'Update and restart', whatsNew: 'What’s new',
+    checking: 'Checking…', upToDate: 'You have the latest version.', checkFailed: 'Could not check for updates. Check your connection and try again.',
+    downloading: 'Downloading… {n} %', verifying: 'Checking the file…', restarting: 'Restarting…',
+    updateFailed: 'Could not update. Your version still works.', openDownloadPage: 'Open the download page',
   },
   es: {
     open: 'Abrir…', clear: 'Limpiar', rotate: 'Rotar', move: 'Mover', local: 'Local', world: 'Mundo',
@@ -73,13 +82,18 @@ const DICT = {
     hEWDo: 'Rotar / Mover', hBackDo: 'Restablecer el hueso seleccionado', hEscDo: 'Deseleccionar',
     hSpaceDo: 'Reproducir / pausar · avanzar un frame',
     hNote: 'Los cambios son solo para mirar. Nada se guarda en tus archivos.',
-    about: 'FBX Viewer 1.0 · Gratis y de código abierto (MIT)', close: 'Cerrar',
+    about: 'Gratis y de código abierto (MIT)', close: 'Cerrar',
+    updates: 'Actualizaciones', version: 'Versión {v}', checkUpdates: 'Buscar actualizaciones', autoUpdates: 'Buscar actualizaciones al abrir la app',
+    updatesPrivacy: 'Solo le pregunta a GitHub cuál es la última versión. Tus archivos y datos nunca salen de tu computadora.',
+    updateReady: 'La versión {v} está disponible', updateNow: 'Actualizar y reiniciar', whatsNew: 'Novedades',
+    checking: 'Buscando…', upToDate: 'Tienes la última versión.', checkFailed: 'No se pudo buscar actualizaciones. Revisa tu conexión e inténtalo de nuevo.',
+    downloading: 'Descargando… {n} %', verifying: 'Revisando el archivo…', restarting: 'Reiniciando…',
+    updateFailed: 'No se pudo actualizar. Tu versión sigue funcionando.', openDownloadPage: 'Abrir la página de descarga',
   },
 };
 
-const KEY = 'fv.lang';
 function initial() {
-  try { const s = localStorage.getItem(KEY); if (s === 'en' || s === 'es') return s; } catch (e) { /* no storage */ }
+  const s = getPref('lang'); if (s === 'en' || s === 'es') return s;
   return /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
 }
 export let lang = initial();
@@ -103,6 +117,6 @@ export function apply(root = document) {
 
 export function setLang(l) {
   lang = l === 'es' ? 'es' : 'en';
-  try { localStorage.setItem(KEY, lang); } catch (e) { /* no storage */ }
+  setPref('lang', lang);
   apply(); listeners.forEach(fn => fn(lang));
 }

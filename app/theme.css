@@ -97,7 +97,18 @@ dialog::backdrop{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(4px);ba
 dialog h3{margin:4px 0 8px;font-size:15px} dialog table{width:100%;border-collapse:collapse;font-size:12.5px}
 dialog td{padding:4px 0;vertical-align:top} dialog td:first-child{color:var(--muted);padding-right:14px;white-space:nowrap}
 dialog .row{display:flex;justify-content:flex-end;margin-top:12px}
-#toasts{position:fixed;right:16px;bottom:70px;display:flex;flex-direction:column;gap:8px;z-index:20}
+#corner{position:fixed;right:16px;bottom:70px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:20}
+#toasts{display:flex;flex-direction:column;gap:8px}
+/* New version: same place and glass as the toasts, but it waits for the person. */
+#updateCard{position:relative;width:300px;max-width:calc(100vw - 32px);padding:14px 44px 14px 16px;border-radius:var(--r-card);animation:tin .15s ease-out}
+#updateCard b{display:block;font-weight:600} #updateCard .line{margin-top:10px} #updateCard .line:not(:has(button:not([hidden]))){display:none}
+#updateClose{position:absolute;top:8px;right:8px;width:26px;min-height:26px;background:transparent;border-color:transparent;box-shadow:none;font-size:16px;line-height:1}
+.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button.link{background:transparent;border-color:transparent;box-shadow:none;padding:0 6px;color:var(--muted)} button.link:hover{color:var(--text)}
+.updates{display:grid;gap:10px;font-size:12.5px} .updates p{margin:0} .updates label{cursor:pointer}
+.switch{-webkit-appearance:none;appearance:none;flex:none;width:36px;height:22px;margin:0;border-radius:999px;background:var(--field);border:.5px solid var(--hair);position:relative;cursor:pointer;transition:background .1s ease-out}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .1s ease-out}
+.switch:checked{background:var(--ok)} .switch:checked::after{transform:translateX(14px)}
 .toast{min-width:260px;max-width:360px;padding:10px 14px;border-radius:var(--r-ctrl);font-size:12.5px;animation:tin .15s ease-out}
 .toast b{display:block;margin-bottom:2px} .toast.error b{color:var(--err)} .toast.success b{color:var(--ok)} .toast.warn b{color:var(--warn)}
 @keyframes tin{from{opacity:0;transform:translateY(6px)}}
