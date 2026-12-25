@@ -11,6 +11,7 @@ $desktop = "$([Environment]::GetFolderPath('Desktop'))\FBX Viewer.lnk"
 $menu = "$([Environment]::GetFolderPath('Programs'))\FBX Viewer.lnk"
 New-Item -ItemType Directory -Force $Shots | Out-Null
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type 'using System; using System.Runtime.InteropServices; public struct Box { public int L, T, R, B; } public static class Win { [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out Box b); }'
 
 function Check($ok, $what) { if (-not $ok) { throw "FAILED: $what" }; "ok  $what" }
 function Capture($name) {
@@ -30,6 +31,24 @@ function Open-App($what, $exe, $shot) {
   Start-Sleep 8                            # time for the page to draw
   Capture $shot
   Check $p "$shot shows its window"
+  Check (Test-Drawn $p) "$shot draws its page"
+}
+# A window whose page did not load is one flat colour. The drawn app has many, and its crimson button.
+function Test-Drawn($window) {
+  $box = New-Object Box
+  [Win]::GetWindowRect($window.MainWindowHandle, [ref]$box) | Out-Null
+  $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $x0 = [Math]::Max(0, $box.L) + 12; $y0 = [Math]::Max(0, $box.T) + 40      # inside the frame, under the title bar
+  $x1 = [Math]::Min($bounds.Width, $box.R) - 12; $y1 = [Math]::Min($bounds.Height, $box.B) - 12
+  $bmp = New-Object System.Drawing.Bitmap ($x1 - $x0), ($y1 - $y0)
+  [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($x0, $y0, 0, 0, $bmp.Size)
+  $colours = @{}; $crimson = 0
+  for ($y = 0; $y -lt $bmp.Height; $y += 4) { for ($x = 0; $x -lt $bmp.Width; $x += 4) {
+    $c = $bmp.GetPixel($x, $y); $colours[$c.ToArgb()] = 1
+    if ($c.R -gt 130 -and $c.G -lt 80 -and $c.B -lt 80) { $crimson++ }
+  } }
+  Write-Host "    page: $($bmp.Width)x$($bmp.Height), $($colours.Count) colours, $crimson crimson samples"
+  $colours.Count -gt 40 -and $crimson -gt 10
 }
 function Close-App { Get-Process FBXViewer -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2 }
 function Run($exe, $arguments) { (Start-Process $exe -ArgumentList $arguments -Wait -PassThru).ExitCode }
