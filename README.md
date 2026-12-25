@@ -22,22 +22,27 @@ Open a model, its animations, or animation-only files, browse the skeleton, and 
 - **English and Spanish**: the EN | ES switch is always in the header; it remembers your choice and starts in Spanish when your system is in Spanish.
 - **Sample model**: no file at hand? *Try the Balarezo Bot* loads the studio's own test character (UE5 Manny bone names, 87 bones, clay preview) so you can try bones and the gizmo right away. It ships inside the app (`app/samples/balarezo-bot.glb`, ~350 KB, made by Balarezo Studio; the model is CC BY-NC-ND 4.0, not MIT: see [app/samples/LICENSE.md](app/samples/LICENSE.md)).
 - Short (i) hints only where a control needs explaining (Local / World, Reset bone). Works from a small 800 × 600 window up to 3440 px ultrawide.
-- ~4 MB single executable on Windows (uses the system WebView2).
+- On Windows, an installer (~2 MB) or a portable single executable (~4 MB). Both use the system WebView2.
 
 ## Download
 Get the latest version from [Releases](https://github.com/balarezo-studio/fbx-viewer/releases/latest).
 
 **Platform: Windows 10 / 11.** The macOS build is **experimental**: it is built automatically with every release, but it is not tested or supported yet.
 
-The Windows exe is **not code-signed yet**: signing through SignPath Foundation is in progress (see [CODE_SIGNING.md](CODE_SIGNING.md)). Until then, Windows SmartScreen warns on the first run: *More info → Run anyway*.
-- **Windows**: `FBXViewer.exe` — run it, no install needed.
+The Windows files are **not code-signed yet**: signing through SignPath Foundation is in progress (see [CODE_SIGNING.md](CODE_SIGNING.md)). Until then, Windows SmartScreen warns the first time you open the installer or the portable: *More info → Run anyway*.
+- **Windows, installer (recommended)**: `FBXViewer-Setup.exe` — choose the folder; it adds the Start menu entry, a desktop icon if you want it, and an uninstaller. It installs for your user only, so it does not ask for administrator rights.
+- **Windows, portable**: `FBXViewer.exe` — one file, run it from any folder, nothing to install.
 - **macOS (experimental)**: `FBXViewer-macOS.zip` — not tested or supported yet. Unzip, move to Applications. First launch: System Settings → Privacy & Security → *Open Anyway*.
 
 ## Build
 Releases are built by GitHub Actions from this repository (`.github/workflows/release.yml`). To build locally:
 
     npm i -g @neutralinojs/neu
-    ./build.sh
+    ./build.sh                      # FBXViewer.exe (portable) and the macOS zip
+    ./windows/build-installer.sh    # FBXViewer-Setup.exe, needs NSIS
+
+Every pull request builds both and tests them on Windows (`windows/test.ps1`): install, open, update, uninstall, and open the portable.
+To release: raise `version` in `neutralino.config.json`, merge, and push the tag `vX.Y.Z`. The workflow leaves a **draft** release with every file attached; a person publishes it.
 
 ## Code signing & privacy
 Code signing (SignPath.io, certificate by SignPath Foundation) is in progress; releases are not signed yet. The policy that will apply is in [CODE_SIGNING.md](CODE_SIGNING.md).

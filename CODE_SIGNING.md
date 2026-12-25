@@ -9,7 +9,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 - Approvers: [Diego Balarezo](https://github.com/DABS24)
 
 ## What is signed
-Only `FBXViewer.exe` built by the `release` GitHub Actions workflow from a tagged commit of this repository.
+Only `FBXViewer.exe` (the portable, also inside the installer) and `FBXViewer-Setup.exe` (the installer), built by the `release` GitHub Actions workflow from a tagged commit of this repository.
 Every release must be approved by an approver before it is signed.
 
 ## Privacy policy

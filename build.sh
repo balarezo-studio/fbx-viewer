@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build FBX Viewer for Windows (dist/FBXViewer.exe) and macOS (dist/FBXViewer-macOS.zip).
+# Build FBX Viewer for Windows (dist/FBXViewer.exe, the portable) and macOS (dist/FBXViewer-macOS.zip).
+# The Windows installer comes after, with windows/build-installer.sh.
 set -euo pipefail
 cd "$(dirname "$0")"
 command -v neu >/dev/null || npm i -g @neutralinojs/neu
@@ -8,7 +9,7 @@ neu create .shell >/dev/null
 rm -rf .shell/resources && cp -r app .shell/resources && cp neutralino.config.json .shell/
 (cd .shell && neu build --embed-resources)
 # Windows: stamp Balarezo Studio icon + version info
-(cd tools && npm ci --silent 2>/dev/null || npm i --silent) && node tools/seticon.mjs .shell/dist/FBXViewer/FBXViewer-win_x64.exe icon.ico dist/FBXViewer.exe
+(cd tools && npm ci --silent 2>/dev/null || npm i --silent) && node tools/seticon.mjs .shell/dist/FBXViewer/FBXViewer-win_x64.exe icon.ico dist/FBXViewer.exe "$(node -p "require('./neutralino.config.json').version")"
 # macOS: universal .app bundle
 APP=dist/mac/FBXViewer.app/Contents
 mkdir -p "$APP/MacOS" "$APP/Resources"
