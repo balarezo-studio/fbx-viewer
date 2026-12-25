@@ -81,13 +81,28 @@ jobs:
             dist/FBXViewer-Setup.exe
             dist/FBXViewer.exe
             dist/FBXViewer-macOS.zip
+            dist/update.json
+            dist/part-app.zip
           if-no-files-found: error
+          compression-level: 0
+
+      # The same app with a higher version, only to test that this one updates itself.
+      - run: ./build.sh && ./windows/build-installer.sh
+        env: { DIST: dist-next, VERSION: 99.0.0 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: next-version-for-the-test
+          path: |
+            dist-next/FBXViewer.exe
+            dist-next/update.json
+            dist-next/part-app.zip
+          retention-days: 1
           compression-level: 0
 
   test-windows:
     needs: build
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -95,6 +110,24 @@ jobs:
       - name: Install, open, update, uninstall, portable
         shell: pwsh
         run: ./windows/test.ps1 dist '${{ needs.build.outputs.version }}' shots
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: next-version-for-the-test, path: dist-next }
+      - name: Update the app from its own window, installed and portable
+        shell: pwsh
+        run: |
+          npm install --no-save --no-package-lock --silent playwright-core@1.56.1
+          node windows/test-update.mjs dist dist-next shots
+      - name: The engine of the updater
+        if: always()
+        shell: pwsh
+        run: |
+          $w = "$env:RUNNER_TEMP\updater"
+          New-Item -ItemType Directory $w | Out-Null
+          Copy-Item vendor/updater "$w/dist" -Recurse
+          Copy-Item windows/updater-tests "$w/tests" -Recurse
+          node --test "$w/tests/engine.test.mjs"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots, path: shots, retention-days: 7 }
@@ -108,6 +141,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: FBXViewer, path: dist }
       # A release made by hand in the GitHub UI also pushes its tag: then only the files are added.
@@ -115,5 +149,5 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" dist/* --clobber
           else
-            gh release create "$GITHUB_REF_NAME" dist/* --draft --generate-notes --title "FBX Viewer ${GITHUB_REF_NAME#v}"
+            gh release create "$GITHUB_REF_NAME" dist/* --draft --notes-file RELEASE_NOTES.md --title "FBX Viewer ${GITHUB_REF_NAME#v}"
           fi

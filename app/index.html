@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><title>FBX Viewer — Balarezo Studio</title>
-<!-- The page can only talk to itself and to GitHub's list of versions. A file someone opens cannot load or run anything else. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GqsWfEjHm73zbHa7lGbVXfv95jxypKuCtjd6kntjIRA='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: data: ws://localhost:* ws://127.0.0.1:* https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- The page can only talk to the app itself: the updater is another program. A file someone opens cannot load or run anything else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GqsWfEjHm73zbHa7lGbVXfv95jxypKuCtjd6kntjIRA='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: data: ws://localhost:* ws://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon.svg">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <link rel="stylesheet" href="theme.css">
@@ -131,18 +131,13 @@
   </details>
   <h3 data-i18n="updates">Updates</h3>
   <div class="updates">
-    <div class="line"><span id="appVersion"></span><button type="button" id="checkBtn" data-i18n="checkUpdates">Check for updates</button><span id="updateStatus" class="muted" role="status"></span></div>
+    <div class="line"><span id="appVersion"></span><button type="button" id="checkBtn" data-i18n="checkUpdates">Check for updates</button><button type="button" id="legalBtn" data-i18n="legal">Terms and privacy</button></div>
     <p class="muted" data-i18n="updatesPrivacy"></p>
   </div>
   <div class="about"><img class="logo" alt="Balarezo Studio"><span class="muted" data-i18n="about">Free and open source (MIT)</span></div>
   <div class="row"><button class="primary" id="helpClose" data-i18n="close">Close</button></div>
 </dialog>
 <div id="corner">
-  <section id="updateCard" class="glass" role="status" hidden>
-    <b id="updateText"></b>
-    <div class="line"><button type="button" id="updateBtn"></button><button type="button" id="updateNews" class="link" data-i18n="whatsNew">What’s new</button></div>
-    <button type="button" id="updateClose" class="icon" data-i18n-aria="close" aria-label="Close">×</button>
-  </section>
   <div id="toasts"></div>
 </div>
 <input id="fileInput" type="file" accept=".fbx,.glb,.gltf,.obj" multiple hidden>

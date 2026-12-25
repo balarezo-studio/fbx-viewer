@@ -21,7 +21,7 @@ function Capture($name) {
   $bmp.Save((Join-Path (Resolve-Path $Shots).Path "$name.png"))
 }
 # Opens a file or shortcut, waits for the window of that exe and leaves it open.
-function Open-App($what, $exe, $shot) {
+function Open-App($what, $exe, $shot, $crimson = 10) {
   Start-Process $what
   $end = (Get-Date).AddSeconds(60)
   do {
@@ -31,10 +31,10 @@ function Open-App($what, $exe, $shot) {
   Start-Sleep 8                            # time for the page to draw
   Capture $shot
   Check $p "$shot shows its window"
-  Check (Test-Drawn $p) "$shot draws its page"
+  Check (Test-Drawn $p $crimson) "$shot draws its page"
 }
 # A window whose page did not load is one flat colour. The drawn app has many, and its crimson button.
-function Test-Drawn($window) {
+function Test-Drawn($window, $wanted) {
   $box = New-Object Box
   [Win]::GetWindowRect($window.MainWindowHandle, [ref]$box) | Out-Null
   $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
@@ -48,7 +48,7 @@ function Test-Drawn($window) {
     if ($c.R -gt 130 -and $c.G -lt 80 -and $c.B -lt 80) { $crimson++ }
   } }
   Write-Host "    page: $($bmp.Width)x$($bmp.Height), $($colours.Count) colours, $crimson crimson samples"
-  $colours.Count -gt 40 -and $crimson -gt 10
+  $colours.Count -gt 40 -and $crimson -ge $wanted
 }
 function Close-App { Get-Process FBXViewer -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2 }
 function Run($exe, $arguments) { (Start-Process $exe -ArgumentList $arguments -Wait -PassThru).ExitCode }
@@ -57,6 +57,7 @@ function Run($exe, $arguments) { (Start-Process $exe -ArgumentList $arguments -W
 Check ((Run $setup "/S /D=$folder") -eq 0) 'the installer ends well'
 Check (Test-Path $app) 'the app is in the chosen folder'
 Check ((Get-FileHash $app).Hash -eq (Get-FileHash $portable).Hash) 'installed and portable are the same program'
+Check ((Test-Path "$folder\studio-updater.exe") -and (Test-Path "$folder\updater.json")) 'the updater is next to it'
 Check (Test-Path $desktop) 'desktop icon'
 Check (Test-Path $menu) 'Start menu entry'
 $reg = Get-ItemProperty $key
@@ -64,12 +65,12 @@ Check ($reg.DisplayVersion -eq $Version -and $reg.InstallLocation -eq $folder) "
 Check ((Get-Item $app).VersionInfo.FileVersion -like "$Version*") 'the exe carries the version'
 Open-App $menu $app 'installed'
 
-# Update: refused while the app is open, and then in the same folder without asking for it
-Check ((Run $setup '/S') -eq 2) 'an update is refused while the app is open'
-Check (Test-Path $app) 'the refused update left the app in place'
+# A newer installer by hand: refused while the app is open, and then in the same folder without asking for it
+Check ((Run $setup '/S') -eq 2) 'the installer is refused while the app is open'
+Check (Test-Path $app) 'the refused installer left the app in place'
 Close-App
-Check ((Run $setup '/S') -eq 0) 'the update ends well'
-Check (Test-Path $app) 'the update went to the same folder'
+Check ((Run $setup '/S') -eq 0) 'the second installer ends well'
+Check (Test-Path $app) 'it went to the same folder'
 Check (-not (Test-Path "$env:LOCALAPPDATA\Programs\FBX Viewer")) 'no second copy'
 
 # Uninstall: only our files go
@@ -78,11 +79,11 @@ Start-Process "$folder\Uninstall.exe" -ArgumentList '/S'
 $end = (Get-Date).AddSeconds(30)
 while ((Test-Path $key) -and (Get-Date) -lt $end) { Start-Sleep 1 }
 Check (-not (Test-Path $key)) 'no longer listed in Windows'
-Check (-not ((Test-Path $app) -or (Test-Path $desktop) -or (Test-Path $menu) -or (Test-Path "$folder\licenses"))) 'nothing of ours is left'
+Check (-not ((Test-Path $app) -or (Test-Path $desktop) -or (Test-Path $menu) -or (Test-Path "$folder\licenses") -or (Test-Path "$folder\studio-updater.exe") -or (Test-Path "$folder\updater.json"))) 'nothing of ours is left'
 Check (Test-Path "$folder\mine.txt") 'the files of the person stay'
 
-# Portable, with nothing installed
-Open-App $portable $portable 'portable'
+# Portable, with nothing installed. The first time, the terms cover the red button.
+Open-App $portable $portable 'portable' 0
 Close-App
 
 # The installer window, to look at it

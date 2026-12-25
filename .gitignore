@@ -1,4 +1,4 @@
 .shell/
-dist/
+dist*/
 node_modules/
 tools/node_modules/

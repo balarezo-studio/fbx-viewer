@@ -165,7 +165,7 @@ viewer.controls.onChange = () => {
 
 // keyboard
 addEventListener('keydown', e => {
-  if ($('#help').open) return;                                            // Esc closes the help
+  if ($('#help').open || e.target.shadowRoot) return;                     // a window is open: the keys, Esc too, are for it
   if (e.target.closest('input,select,textarea') && e.key !== 'Escape') return;
   if (e.key === ' ' && e.target.closest('button,summary')) return;        // Space presses the focused button
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') { e.preventDefault(); return $('#fileInput').click(); }
@@ -188,7 +188,7 @@ loaded.then(() => {
   if (getPref('theme')) { document.documentElement.dataset.theme = getPref('theme'); syncTheme(); }
   if (getPref('lang') && getPref('lang') !== lang) setLang(getPref('lang'));
 });
-startUpdater();
+startUpdater().catch(e => console.error('updater', e));   // the viewer works without it
 
 // ---------------------------------------------------------------- (i) hints: hover / focus show them via CSS, tap toggles
 document.querySelectorAll('.hint .bs-info').forEach(b => b.onclick = e => {

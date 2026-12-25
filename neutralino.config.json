@@ -18,13 +18,10 @@
     "os.open",
     "os.getPath",
     "os.spawnProcess",
-    "os.execCommand",
+    "os.updateSpawnedProcess",
     "filesystem.getStats",
-    "filesystem.readBinaryFile",
+    "filesystem.writeBinaryFile",
     "filesystem.createDirectory",
-    "filesystem.remove",
-    "filesystem.move",
-    "filesystem.copy",
     "storage.getData",
     "storage.setData"
   ],
@@ -54,11 +51,10 @@
   },
   "storageLocation": "system",
   "commandAllowList": [
-    "%SystemRoot%\\System32\\curl.exe",
-    ".\\FBXViewer-Setup.exe"
+    "*/studio-updater.exe"
   ],
   "filesystemScopes": {
-    "${NL_PATH}": "read-write",
+    "${NL_PATH}": "read",
     "${NL_OSTEMPPATH}": "read-write"
   }
 }

@@ -5,12 +5,11 @@ Unicode true
 !include MUI2.nsh
 !include FileFunc.nsh
 !include LogicLib.nsh
-!include Sections.nsh
 !include WinVer.nsh
 !include x64.nsh
 
 !ifndef VERSION
-  !error "Pass -DVERSION=x.y.z, -DSOURCE=<exe> and -DOUT=<installer> (windows/build-installer.sh does it)"
+  !error "Pass -DVERSION=x.y.z, -DSOURCE=<folder of the app>, -DLEGAL=<folder of the terms> and -DOUT=<installer> (windows/build-installer.sh does it)"
 !endif
 !define NAME "FBX Viewer"
 !define EXE "FBXViewer.exe"
@@ -40,6 +39,8 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "© Balarezo Studio"
 BrandingText "Balarezo Studio"
 
 !define MUI_COMPONENTSPAGE_NODESC
+!define MUI_LICENSEPAGE_CHECKBOX
+!insertmacro MUI_PAGE_LICENSE $(T_TERMS)
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_INSTFILES
@@ -52,6 +53,9 @@ BrandingText "Balarezo Studio"
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Spanish"
 !insertmacro MUI_LANGUAGE "SpanishInternational"
+LicenseLangString T_TERMS ${LANG_ENGLISH} "${LEGAL}/terms-en.txt"
+LicenseLangString T_TERMS ${LANG_SPANISH} "${LEGAL}/terms-es.txt"
+LicenseLangString T_TERMS ${LANG_SPANISHINTERNATIONAL} "${LEGAL}/terms-es.txt"
 !macro TEXT ID EN ES
   LangString ${ID} ${LANG_ENGLISH} "${EN}"
   LangString ${ID} ${LANG_SPANISH} "${ES}"
@@ -62,8 +66,6 @@ BrandingText "Balarezo Studio"
 !insertmacro TEXT T_WINDOWS "FBX Viewer needs 64-bit Windows 10 or 11." "FBX Viewer necesita Windows 10 u 11 de 64 bits."
 !insertmacro TEXT T_WEBVIEW "FBX Viewer needs Microsoft Edge WebView2, which is missing on this computer. Open its download page?" "FBX Viewer necesita Microsoft Edge WebView2, que falta en este equipo. ¿Abrir su página de descarga?"
 !insertmacro TEXT T_RUNNING "Close FBX Viewer and try again." "Cierra FBX Viewer e inténtalo de nuevo."
-
-Var Updated   ; 1 when the app runs it to update itself
 
 ; Windows locks the exe of a running program: deleting it is how we know that it is closed.
 !macro CLOSED_CHECK
@@ -80,25 +82,9 @@ Var Updated   ; 1 when the app runs it to update itself
 
 Section "$(T_APP)" SecApp
   SectionIn RO
-  ${If} $Updated = 1
-    ; The app that asked for the update may still be closing, or have a second window open. Windows does not let
-    ; anyone write over a running exe, but it does let it be renamed. The new version deletes the .old one.
-    Delete "$INSTDIR\${EXE}.old"
-    ClearErrors
-    Rename "$INSTDIR\${EXE}" "$INSTDIR\${EXE}.old"
-    ${If} ${Errors}
-      Abort
-    ${EndIf}
-  ${Else}
-    !insertmacro CLOSED_CHECK
-  ${EndIf}
+  !insertmacro CLOSED_CHECK
   SetOutPath "$INSTDIR"
-  File "/oname=${EXE}" "${SOURCE}"
-  SetOutPath "$INSTDIR\licenses"
-  File "/oname=FBXViewer.txt" "..\LICENSE"
-  File "..\THIRD_PARTY_NOTICES.md"
-  File "/oname=Balarezo-Bot-sample.md" "..\app\samples\LICENSE.md"
-  File "..\app\vendor\fonts\LICENSE_Inter.txt"
+  File /r "${SOURCE}/*"
   ; The working folder of the shortcuts.
   SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
@@ -134,47 +120,23 @@ Section "$(T_DESKTOP)" SecDesktop
   CreateShortcut "$DESKTOP\${NAME}.lnk" "$INSTDIR\${EXE}"
 SectionEnd
 
-; With /UPDATED (the app runs it that way, silently, after "Update and restart") it opens the app at the end.
 Function .onInit
-  StrCpy $Updated 0
-  ${GetParameters} $0
-  ClearErrors
-  ${GetOptions} $0 "/UPDATED" $1
-  ${IfNot} ${Errors}
-    StrCpy $Updated 1
-  ${EndIf}
   ${IfNot} ${RunningX64}
   ${OrIfNot} ${AtLeastWin10}
     MessageBox MB_ICONSTOP|MB_OK "$(T_WINDOWS)" /SD IDOK
     Abort
-  ${EndIf}
-  ; An update does not bring back a desktop icon that the person removed.
-  ${If} $Updated = 1
-    !insertmacro UnselectSection ${SecDesktop}
-  ${EndIf}
-FunctionEnd
-
-Function .onInstSuccess
-  ${If} $Updated = 1
-    Exec '"$INSTDIR\${EXE}"'
-  ${EndIf}
-FunctionEnd
-
-; An update that fails halfway leaves the version that was there, and opens it.
-Function .onInstFailed
-  ${If} $Updated = 1
-    ${If} ${FileExists} "$INSTDIR\${EXE}.old"
-      Delete "$INSTDIR\${EXE}"
-      Rename "$INSTDIR\${EXE}.old" "$INSTDIR\${EXE}"
-    ${EndIf}
-    Exec '"$INSTDIR\${EXE}"'
   ${EndIf}
 FunctionEnd
 
 ; Removes only what the installer wrote: the chosen folder may hold files of the person.
 Section "Uninstall"
   !insertmacro CLOSED_CHECK
-  Delete "$INSTDIR\${EXE}.old"
+  Delete "$INSTDIR\studio-updater.exe"
+  Delete "$INSTDIR\updater.json"
+  RMDir /r "$INSTDIR\.update-old"
+  RMDir /r "$LOCALAPPDATA\Balarezo Studio\Updates\fbx-viewer"
+  RMDir "$LOCALAPPDATA\Balarezo Studio\Updates"
+  RMDir "$LOCALAPPDATA\Balarezo Studio"
   Delete "$INSTDIR\licenses\FBXViewer.txt"
   Delete "$INSTDIR\licenses\THIRD_PARTY_NOTICES.md"
   Delete "$INSTDIR\licenses\Balarezo-Bot-sample.md"

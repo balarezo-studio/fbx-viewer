@@ -20,13 +20,10 @@ const DICT = {
     camSpeed: 'Camera speed {n}×',
     opened1: 'Opened 1 file', openedN: 'Opened {n} files',
     about: 'Free and open source (MIT)', close: 'Close',
-    // Updates: the same words as Dev Clips.
-    updates: 'Updates', version: 'Version {v}', checkUpdates: 'Check for updates',
-    updatesPrivacy: 'Only asks GitHub for the latest version. Your files and data never leave your computer.',
-    updateReady: 'Version {v} is available', updateNow: 'Update and restart', whatsNew: 'What’s new',
-    checking: 'Checking…', upToDate: 'You have the latest version.', checkFailed: 'Could not check for updates. Check your connection and try again.',
-    downloading: 'Downloading… {n} %', verifying: 'Checking the file…', restarting: 'Restarting…',
-    updateFailed: 'Could not update. Your version still works.', openDownloadPage: 'Open the download page',
+    // The words of the update itself are in vendor/updater.
+    updates: 'Updates', version: 'Version {v}', checkUpdates: 'Check for updates', legal: 'Terms and privacy',
+    updatesPrivacy: 'When you press the button, the app asks GitHub for the latest version. Your files and data never leave your computer.',
+    openDownloadPage: 'Open the download page',
     // Words anyone understands; the technical name goes in the tooltip.
     open: 'Open file…',
     chooseFile: 'Choose a file…',
@@ -126,12 +123,9 @@ const DICT = {
     camSpeed: 'Velocidad de cámara {n}×',
     opened1: '1 archivo abierto', openedN: '{n} archivos abiertos',
     about: 'Gratis y de código abierto (MIT)', close: 'Cerrar',
-    updates: 'Actualizaciones', version: 'Versión {v}', checkUpdates: 'Buscar actualizaciones',
-    updatesPrivacy: 'Solo le pregunta a GitHub cuál es la última versión. Tus archivos y datos nunca salen de tu computadora.',
-    updateReady: 'La versión {v} está disponible', updateNow: 'Actualizar y reiniciar', whatsNew: 'Novedades',
-    checking: 'Buscando…', upToDate: 'Tienes la última versión.', checkFailed: 'No se pudo buscar actualizaciones. Revisa tu conexión e inténtalo de nuevo.',
-    downloading: 'Descargando… {n} %', verifying: 'Revisando el archivo…', restarting: 'Reiniciando…',
-    updateFailed: 'No se pudo actualizar. Tu versión sigue funcionando.', openDownloadPage: 'Abrir la página de descarga',
+    updates: 'Actualizaciones', version: 'Versión {v}', checkUpdates: 'Buscar actualizaciones', legal: 'Términos y privacidad',
+    updatesPrivacy: 'Al presionar el botón, la app le pregunta a GitHub cuál es la última versión. Tus archivos y datos nunca salen de tu computadora.',
+    openDownloadPage: 'Abrir la página de descarga',
     // Words anyone understands; the technical name goes in the tooltip.
     open: 'Abrir archivo…',
     chooseFile: 'Elegir archivo…',

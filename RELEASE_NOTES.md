@@ -1,0 +1,5 @@
+- The first screen now shows only what you need: open a file, or try a sample robot.
+- Buttons, messages and Help use plain words, with larger text.
+- When a file does not open, the app says why and what to do.
+- Check for updates, in Help: the app updates itself, and only when you ask.
+- Esc closes Help, and the app remembers your language and theme.

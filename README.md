@@ -35,6 +35,9 @@ The Windows files are **not code-signed yet**: signing through SignPath Foundati
 - **Windows, portable**: `FBXViewer.exe` — one file, run it from any folder, nothing to install.
 - **macOS (experimental)**: `FBXViewer-macOS.zip` — not tested or supported yet. Unzip, move to Applications. First launch: System Settings → Privacy & Security → *Open Anyway*.
 
+### Updates
+Help → *Check for updates*. Only then the app looks for a new version; if there is one, it shows what is new, installs it with a progress bar and asks whether to restart now or later. It works the same installed and portable. Versions up to 1.1.0 do not have the button: install 1.2.0 or later by hand once.
+
 ## Build
 Releases are built by GitHub Actions from this repository (`.github/workflows/release.yml`). To build locally:
 
@@ -42,12 +45,13 @@ Releases are built by GitHub Actions from this repository (`.github/workflows/re
     ./build.sh                      # FBXViewer.exe (portable) and the macOS zip
     ./windows/build-installer.sh    # FBXViewer-Setup.exe, needs NSIS
 
-Every pull request builds both and tests them on Windows (`windows/test.ps1`): install, open, update, uninstall, and open the portable.
-To release: raise `version` in `neutralino.config.json`, merge, and push the tag `vX.Y.Z`. The workflow leaves a **draft** release with every file attached; a person publishes it.
+Every pull request builds both and tests them on Windows: install, open, uninstall and the portable (`windows/test.ps1`), and a complete update made from the window of the app (`windows/test-update.mjs`).
+To look at the page in a browser, build once and serve `.shell/resources`.
+To release: raise `version` in `neutralino.config.json`, write what is new in `RELEASE_NOTES.md` (people read those bullets before they update), merge, and push the tag `vX.Y.Z`. The workflow leaves a **draft** release with every file attached; a person publishes it.
 
 ## Code signing & privacy
 Code signing (SignPath.io, certificate by SignPath Foundation) is in progress; releases are not signed yet. The policy that will apply is in [CODE_SIGNING.md](CODE_SIGNING.md).
-FBX Viewer works fully offline and never sends your files or any data anywhere.
+Everything stays on your computer. The app only connects to GitHub, to look for a new version and download it, and only when you press *Check for updates*. The terms and the privacy policy are in the app (Help → Terms and privacy) and in [vendor/updater/legal](vendor/updater/legal).
 
 ## License
 MIT — see [LICENSE](LICENSE). The Balarezo Bot sample model is CC BY-NC-ND 4.0 ([app/samples/LICENSE.md](app/samples/LICENSE.md)). Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

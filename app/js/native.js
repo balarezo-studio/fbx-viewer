@@ -1,4 +1,4 @@
-// native — the few things the page asks Windows for (preferences, update files), through Neutralino's
+// native — the few things the page asks Windows for (preferences and the updater), through Neutralino's
 // local socket. What is allowed is listed in neutralino.config.json: nothing else answers.
 // Written here instead of using Neutralino's client library, which replaces the whole page with an error
 // if the socket fails: the viewer has to keep working without it, also in a plain browser.
@@ -7,7 +7,7 @@ const g = window;
 const token = g.NL_TOKEN || sessionStorage.getItem('NL_TOKEN') || '';
 if (g.NL_TOKEN) sessionStorage.setItem('NL_TOKEN', g.NL_TOKEN);
 
-const inApp = !!g.NL_PORT && !!token;
+export const inApp = !!g.NL_PORT && !!token;
 export const isWindowsApp = inApp && g.NL_OS === 'Windows';
 const waiting = new Map(), listeners = new Set();
 let socket = null, nextId = 0;
@@ -32,20 +32,17 @@ export async function call(method, data = {}) {
   const ws = await connect(), id = String(++nextId);
   return new Promise((resolve, reject) => { waiting.set(id, { resolve, reject }); ws.send(JSON.stringify({ id, method, data, accessToken: token })); });
 }
-// Runs an allowed program with no window and gives back its exit code.
-export function run(command, cwd) {
-  return new Promise((resolve, reject) => {
-    let id = null; const early = new Map();
-    const done = code => { listeners.delete(on); resolve(code); };
-    const on = (event, d) => { if (event !== 'spawnedProcess' || d.action !== 'exit') return; if (id === null) early.set(d.id, d.data); else if (d.id === id) done(d.data); };
-    listeners.add(on);
-    call('os.spawnProcess', { command, cwd }).then(p => { id = p.id; if (early.has(id)) done(early.get(id)); }, e => { listeners.delete(on); reject(e); });
-  });
+// Programs that the app starts: only the updater is allowed.
+export const spawn = command => call('os.spawnProcess', { command });
+export const kill = id => call('os.updateSpawnedProcess', { id, event: 'exit' }).catch(() => { /* it had already ended */ });
+export function onSpawned(fn) {
+  const on = (event, detail) => { if (event === 'spawnedProcess') fn(detail); };
+  listeners.add(on);
+  return () => listeners.delete(on);
 }
-export async function readFile(path) {
-  const text = atob(await call('filesystem.readBinaryFile', { path })), bytes = new Uint8Array(text.length);
-  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
-  return bytes;
+export function writeFile(path, bytes) {
+  let text = ''; for (const b of bytes) text += String.fromCharCode(b);
+  return call('filesystem.writeBinaryFile', { path, data: btoa(text) });
 }
 export const exists = path => call('filesystem.getStats', { path }).then(() => true, () => false);
 export function openPage(url) { if (inApp) call('os.open', { url }); else window.open(url, '_blank', 'noopener'); }

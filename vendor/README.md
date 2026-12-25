@@ -1,0 +1,1 @@
+`updater/` is the updater that every Balarezo Studio app for Windows shares, copied as it is. Do not edit it here: a change goes to its source, in balarezo-studio-pipeline (`updater/`), and then the whole folder is copied again. How FBX Viewer connects to it: `app/js/updater.js`, `build.sh` and `windows/build-installer.sh`.
