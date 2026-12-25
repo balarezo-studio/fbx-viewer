@@ -7,6 +7,9 @@ import { BoneList } from './bone_list.js';
 import { t, apply as applyI18n, setLang, onLang, lang } from './i18n.js';
 import { getPref, setPref, loaded } from './prefs.js';
 import { startUpdater } from './updater.js';
+import { fitWindow } from './native.js';
+
+fitWindow();
 
 const $ = s => document.querySelector(s);
 const viewer = new Viewer($('#viewport'));

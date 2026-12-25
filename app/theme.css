@@ -170,6 +170,22 @@ button.bs-info:hover{color:var(--text)}
     grid-template-areas:"head head" "left view" "right view" "foot foot"}
   .madeby{display:none}
   #tipReset{left:auto;right:0;transform:none}
+  /* What goes with a bone gets its own row, so no button is left alone in a third one. */
+  .tools,#toolsHint{order:1;flex-basis:100%!important} #toolsHint{padding:4px 8px}
+  .tools+.spacer{display:none}
+  /* Next to the axes, not over them. */
+  #viewHint{left:128px;right:12px;transform:none;max-width:none;text-align:right}
 }
+@media (max-width:620px){
+  body{--side:150px}
+  .tools .hint,#viewChips>span,#viewHint{display:none}
+  #frameLabel{display:none} #viewChips button{padding:0 8px}
+}
+@media (max-height:560px){
+  #emptyState img:not(.logo){width:60px;height:60px} #emptyState .credit{margin-top:10px} #emptyState .formats{margin-top:8px}
+}
+/* The first screen has room for the brand at any size, and on a very large window it grows. */
+body.no-file .brand,body.no-file .brand div{display:flex} body.no-file .brand div{flex-direction:column}
+@media (min-width:2200px) and (min-height:1000px){#emptyState{zoom:1.35}}
 /* Over the dark backdrop the light glass turns grey and the text is hard to read. */
 :root[data-theme="light"] dialog{background:rgba(250,248,249,.97)}

@@ -66,6 +66,7 @@ try {
   setup();
   let pid = open(installed), p = await page(pid);
   assert.equal(await p.textContent('#appVersion'), `Version ${current}`);
+  const fits = await until('the window in place', () => p.evaluate(() => (outerWidth <= screen.width + 20 && outerHeight <= screen.height + 20 && screenY > -20) && `${innerWidth}x${innerHeight} at ${devicePixelRatio} on ${screen.width}x${screen.height}`), 15); ok(`the window fits the screen: ${fits}`);
   assert.equal(asked.length, 0); ok('opening the app does not use the internet');
   assert.equal(await p.getByRole('heading', { name: 'Before you start' }).count(), 0); ok('the installed app does not ask for the terms again');
   await download(p); await shot(p, 'available');

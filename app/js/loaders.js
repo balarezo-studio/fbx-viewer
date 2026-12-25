@@ -9,6 +9,8 @@ const fallback = () => new THREE.MeshStandardMaterial({ color: 0x9a9aa8, roughne
 
 export function bounds(obj) {
   obj.updateMatrixWorld(true);
+  // Where the character is now, not where it started: an animation can carry it far away.
+  obj.traverse(n => n.isSkinnedMesh && n.computeBoundingBox());
   const box = new THREE.Box3().setFromObject(obj);
   if (box.isEmpty()) obj.traverse(n => { if (n.isBone) box.expandByPoint(n.getWorldPosition(new THREE.Vector3())); });
   return box;

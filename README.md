@@ -22,7 +22,7 @@ Open a model, its animations, or animation-only files, browse the skeleton, and 
 - **English and Spanish**: the EN | ES switch is always in the header; it remembers your choice and starts in Spanish when your system is in Spanish.
 - **Sample model**: no file at hand? *Try a sample robot* loads the Balarezo Bot, the studio's own test character (UE5 Manny bone names, 87 bones, clay preview) so you can try bones and the gizmo right away. It ships inside the app (`app/samples/balarezo-bot.glb`, ~350 KB, made by Balarezo Studio; the model is CC BY-NC-ND 4.0, not MIT: see [app/samples/LICENSE.md](app/samples/LICENSE.md)).
 - **Made to be understood without help**: the first screen only shows how to open a file, the bone tools appear when you pick a bone, and problems are explained in plain words with what to do next.
-- Short (i) hints only where a control needs explaining (Local / World, Undo changes). Works from a small 800 × 600 window up to 3440 px ultrawide.
+- Short (i) hints only where a control needs explaining (Local / World, Undo changes). Works maximized, on an ultrawide, at half a screen, small, and with Windows scaled to 125 or 150 %.
 - On Windows, an installer (~2 MB) or a portable single executable (~4 MB). Both use the system WebView2.
 
 ## Download

@@ -46,3 +46,14 @@ export function writeFile(path, bytes) {
 }
 export const exists = path => call('filesystem.getStats', { path }).then(() => true, () => false);
 export function openPage(url) { if (inApp) call('os.open', { url }); else window.open(url, '_blank', 'noopener'); }
+
+// Windows measures the window in real pixels and the page in scaled ones (125 %, 150 %): without this, the smallest
+// size would be too small there, and on a small or scaled screen the window would open cut or cramped.
+export function fitWindow() {
+  if (!isWindowsApp || !g.NL_TOKEN) return;              // only when it opens, not when the page reloads
+  const real = devicePixelRatio, width = screen.availWidth, height = screen.availHeight;
+  // Never more than half the screen, or it could not sit next to another window.
+  const min = { minWidth: Math.floor(Math.min(640, width / 2) * real), minHeight: Math.floor(Math.min(480, height / 2) * real), resizable: true };
+  call('window.setSize', min).catch(e => console.error('window', e));
+  if (outerWidth > width || outerHeight > height || innerWidth < Math.min(1200, width - 20)) call('window.maximize').catch(e => console.error('window', e));
+}
