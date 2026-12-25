@@ -4,7 +4,10 @@ import { Viewer } from './viewer.js';
 import { loadFile, SUPPORTED } from './loaders.js';
 import { BoneEditor } from './bone_editor.js';
 import { BoneList } from './bone_list.js';
-import { t, apply as applyI18n, setLang, onLang } from './i18n.js';
+import { t, apply as applyI18n, setLang, onLang, lang } from './i18n.js';
+import { getPref, setPref, loaded } from './prefs.js';
+import { startUpdater } from './updater.js';
+import { fitWindow } from './native.js';
 
 const $ = s => document.querySelector(s);
 const viewer = new Viewer($('#viewport'));
@@ -17,21 +20,37 @@ window.__fv = { viewer, editor, state };
 function toast(kind, title, text = '') {
   const t = document.createElement('div'); t.className = `toast glass ${kind}`;
   t.innerHTML = '<b></b><span></span>'; t.firstChild.textContent = title; t.lastChild.textContent = text;
-  $('#toasts').append(t); setTimeout(() => t.remove(), 4000);
+  // Time to read it slowly; a problem stays longer, and a click closes any of them.
+  t.onclick = () => t.remove();
+  $('#toasts').append(t); setTimeout(() => t.remove(), kind === 'success' ? 6000 : 15000);
 }
 
 // ---------------------------------------------------------------- open files
+// Plain words for the person; the loader's own message goes to the console.
+function whyNot(file, e) {
+  console.error(file.name, e);
+  if (/version not supported/i.test(e.message)) return t('errOld');
+  return t(/\.gltf$/i.test(file.name) ? 'errParts' : 'errDamaged');
+}
+// Reading a big file freezes the page: the notice has to be drawn before.
+async function opening(name) {
+  $('#opening').hidden = !name; if (!name) return;
+  $('#openingText').textContent = t('opening', { name });
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r)));
+}
 async function open(fileList, opts = {}) {
   const files = [...fileList].filter(f => SUPPORTED.includes(f.name.split('.').pop().toLowerCase()));
-  if (!files.length) return toast('warn', t('nothingToOpen'), t('useFormats'));
+  if (!files.length) return toast('warn', t('nothingToOpen'), t('useThese'));
+  $('#toasts').replaceChildren();   // an old problem next to a new file confuses
   const loaded = [];
-  for (const f of files) { try { loaded.push(await loadFile(f)); } catch (e) { toast('error', t('couldNotOpen', { name: f.name }), e.message || String(e)); } }
+  for (const f of files) { await opening(f.name); try { loaded.push(await loadFile(f)); } catch (e) { toast('error', t('couldNotOpen', { name: f.name }), whyNot(f, e)); } }
+  opening(null);
   if (!loaded.length) return;
   // The model is the first file with a mesh; if there is none, the first skeleton (animation-only files).
   const main = loaded.find(l => l.meshes) || loaded.find(l => l.bones) || loaded[0];
   viewer.setModel(main.object); editor.setRig(main.object);
   state.main = main; state.files = loaded; state.clips = loaded.flatMap(l => l.clips);
-  bones.set(main.object); showFile(main); listClips();
+  bones.set(main.object); showBone(); showFile(main); listClips();
   setEmpty(false);
   if (state.clips.length) pickClip(state.clips[0]); else setTimeline(false);
   if (opts.sample) toast('success', t('sampleOpened'), t('sampleHint'));
@@ -44,7 +63,7 @@ async function openSample() {
   try {
     const r = await fetch('samples/balarezo-bot.glb'); if (!r.ok) throw new Error(`HTTP ${r.status}`);
     await open([new File([await r.blob()], 'balarezo-bot.glb', { type: 'model/gltf-binary' })], { sample: true });
-  } catch (e) { toast('error', t('sampleFailed'), e.message || String(e)); }
+  } catch (e) { console.error(e); toast('error', t('sampleFailed')); }
   finally { btn.disabled = false; }
 }
 function clearAll() {
@@ -55,16 +74,16 @@ function clearAll() {
 // empty state is the primary; once a file is open the header Open takes that role. Clear only
 // makes sense when something is loaded.
 function setEmpty(empty) {
-  $('#emptyState').hidden = !empty;
+  // With nothing open there is nothing to use: only the welcome and its two buttons.
+  document.body.classList.toggle('no-file', empty);
   $('#openBtn').classList.toggle('primary', !empty);
-  $('#clearBtn').disabled = empty;
 }
 setEmpty(true);
 
 function kv(dl, rows) { dl.innerHTML = ''; for (const [k, v] of rows) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dd.title = v; dl.append(dt, dd); } }
 function showFile(f) {
   if (!f) return kv($('#fileInfo'), [[t('nothingLoaded'), '']]);
-  kv($('#fileInfo'), [[t('model'), f.name], [t('files'), String(state.files.length)], [t('meshes'), String(f.meshes)], [t('triangles'), f.tris.toLocaleString()], [t('bones'), String(document.querySelectorAll('#boneTree .bone').length)]]);
+  kv($('#fileInfo'), [[t('model'), f.name], ...(state.files.length > 1 ? [[t('files'), String(state.files.length)]] : []), [t('meshes'), String(f.meshes)], [t('triangles'), f.tris.toLocaleString()], [t('bones'), String(document.querySelectorAll('#boneTree .bone').length)]]);
 }
 function listClips() {
   const box = $('#animList'); box.innerHTML = '';
@@ -78,15 +97,15 @@ function listClips() {
 function pickClip(c) {
   state.clip = c; state.clips.forEach(x => x._row?.classList.toggle('sel', x === c));
   const r = viewer.play(c); setTimeline(true); $('#playBtn').textContent = '❚❚';
-  if (r?.missing) toast('warn', r.missing > 1 ? t('tracksIgnoredN', { n: r.missing }) : t('tracksIgnored1'), t('tracksMissing'));
+  if (r?.missing) toast('warn', t('tracksTitle'), t('tracksText'));
 }
 
 // ---------------------------------------------------------------- timeline
 function setTimeline(on) {
-  ['#playBtn', '#timeline'].forEach(s => $(s).disabled = !on);
-  if (!on) { $('#frameLabel').textContent = '—'; $('#timeline').max = 0; $('#playBtn').textContent = '▶'; }
+  ['#playBtn', '#timeline', '#speedSel'].forEach(s => { $(s).disabled = !on; $(s).hidden = !on; });
+  if (!on) { $('#frameLabel').textContent = t('noAnims'); $('#timeline').max = 0; $('#playBtn').textContent = '▶'; }
 }
-viewer.onFrame = (f, n) => { $('#timeline').max = n; if (document.activeElement !== $('#timeline')) $('#timeline').value = f; $('#frameLabel').textContent = `${f} / ${n} · ${viewer.fps} fps`; };
+viewer.onFrame = (f, n) => { $('#timeline').max = n; if (document.activeElement !== $('#timeline')) $('#timeline').value = f; $('#frameLabel').textContent = t('frameOf', { f, n }); $('#frameLabel').title = `${viewer.fps} fps`; };
 const setPlaying = p => { viewer.playing = p; $('#playBtn').textContent = p ? '❚❚' : '▶'; };
 $('#playBtn').onclick = () => setPlaying(!viewer.playing);
 $('#timeline').oninput = e => { setPlaying(false); viewer.setFrame(+e.target.value); };
@@ -94,9 +113,13 @@ $('#speedSel').onchange = e => viewer.speed = +e.target.value;
 viewer.pause = () => setPlaying(false);
 
 // ---------------------------------------------------------------- bones
-const fmt = v => v.toFixed(2);
+const fmt = v => (Math.abs(v) < .005 ? 0 : v).toFixed(2);
 function showBone() {
-  const b = editor.bone; $('#resetBoneBtn').disabled = !b;
+  const b = editor.bone; 
+  // The tools for a bone appear with a bone; before that, how to get one.
+  $('#boneTools').hidden = !b; $('#toolsHint').hidden = !!b || !state.main;
+  $('#toolsHint').textContent = t(bones.rows.size ? 'pickToMove' : 'noBonesHere');
+  $('#resetBoneBtn').disabled = !editor.isEdited(b);
   bones.mark(b, x => editor.isEdited(x));
   if (!b) return kv($('#boneInfo'), [[t('pickBone'), '']]);
   const e = new THREE.Euler().setFromQuaternion(b.quaternion), d = THREE.MathUtils.radToDeg;
@@ -114,13 +137,14 @@ function setMode(m) { document.querySelectorAll('#modeSeg button').forEach(x => 
 $('#resetBoneBtn').onclick = () => editor.reset();
 
 // ---------------------------------------------------------------- view toggles, focus, theme, help
-document.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => { b.classList.toggle('on'); viewer.setToggle(b.dataset.toggle, b.classList.contains('on')); });
+document.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => { b.setAttribute('aria-pressed', String(b.classList.toggle('on'))); viewer.setToggle(b.dataset.toggle, b.classList.contains('on')); });
 $('#focusBtn').onclick = () => viewer.focus();
 // The theme button names the action (the theme you switch to), not the current state.
 const syncTheme = () => { const l = t(document.documentElement.dataset.theme === 'light' ? 'themeToDark' : 'themeToLight'); $('#themeBtn').setAttribute('aria-label', l); $('#themeBtn').title = l; };
-$('#themeBtn').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem('fv.theme', r.dataset.theme); } catch (e) {} syncTheme(); };
+$('#themeBtn').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light'; setPref('theme', r.dataset.theme); syncTheme(); };
 syncTheme();
 $('#helpBtn').onclick = () => $('#help').showModal();
+$('#helpClose').onclick = () => $('#help').close();
 $('#openBtn').onclick = $('#emptyOpenBtn').onclick = () => $('#fileInput').click();
 $('#sampleBtn').onclick = openSample;
 $('#fileInput').onchange = e => { open(e.target.files); e.target.value = ''; };
@@ -142,7 +166,9 @@ viewer.controls.onChange = () => {
 
 // keyboard
 addEventListener('keydown', e => {
+  if ($('#help').open || e.target.shadowRoot) return;                     // a window is open: the keys, Esc too, are for it
   if (e.target.closest('input,select,textarea') && e.key !== 'Escape') return;
+  if (e.key === ' ' && e.target.closest('button,summary')) return;        // Space presses the focused button
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') { e.preventDefault(); return $('#fileInput').click(); }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const map = {
@@ -156,8 +182,15 @@ addEventListener('keydown', e => {
 
 // ---------------------------------------------------------------- language (EN | ES, always visible)
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
-onLang(() => { syncTheme(); showFile(state.main); if (!state.clips.length) listClips(); showBone(); if (!state.main) bones.set(null); else if (!bones.rows.size) bones.empty(t('bonesNone')); });
+onLang(() => { syncTheme(); showFile(state.main); if (!state.clips.length) { listClips(); setTimeline(false); } showBone(); if (!state.main) bones.set(null); else if (!bones.rows.size) bones.empty(t('bonesNone')); });
 applyI18n(); syncTheme(); showFile(null); listClips(); showBone();
+// The choices of the last time come from a file, a moment after the page.
+loaded.then(() => {
+  fitWindow(!getPref('opened')); setPref('opened', 'yes');
+  if (getPref('theme')) { document.documentElement.dataset.theme = getPref('theme'); syncTheme(); }
+  if (getPref('lang') && getPref('lang') !== lang) setLang(getPref('lang'));
+});
+startUpdater().catch(e => console.error('updater', e));   // the viewer works without it
 
 // ---------------------------------------------------------------- (i) hints: hover / focus show them via CSS, tap toggles
 document.querySelectorAll('.hint .bs-info').forEach(b => b.onclick = e => {

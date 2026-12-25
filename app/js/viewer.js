@@ -46,7 +46,7 @@ export class Viewer {
     const h = Math.max(size.x, size.y, size.z) || 100;
     if (!obj.isBone) { this.controls.scale = h; this.setGrid(h * 4); this.camera.near = h / 500; this.camera.far = h * 200; this.camera.updateProjectionMatrix(); }
     const dir = this.camera.position.clone().sub(this.controls.target); if (dir.lengthSq() < 1e-6) dir.set(.5, .3, 1); dir.normalize();
-    const dist = h / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) * 1.35;
+    const dist = h / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) * 1.35 / Math.min(1, this.camera.aspect);   // a narrow window needs more distance
     this.controls.target.copy(c); this.camera.position.copy(c).addScaledVector(dir, dist); this.camera.lookAt(c);
   }
 
@@ -71,7 +71,7 @@ export class Viewer {
   stop() { this.mixer?.stopAllAction(); this.mixer = null; this.action = null; this.duration = 0; this.playing = false; }
   pause() { this.playing = false; }
   get frameCount() { return Math.max(1, Math.round(this.duration * this.fps)); }
-  get frame() { return this.action ? Math.min(this.frameCount, Math.round((this.action.time % (this.duration || 1)) * this.fps)) : 0; }
+  get frame() { return this.action ? Math.min(this.frameCount, Math.round(this.action.time * this.fps)) : 0; }
   setFrame(f) { if (!this.action) return; this.playing = false; this.action.time = Math.max(0, Math.min(this.frameCount, f)) / this.fps; }
   static guessFps(clip) {
     const t = clip.tracks.find(k => k.times.length > 2)?.times; if (!t) return 30;
@@ -89,6 +89,6 @@ export class Viewer {
     }
     if (this.action) this.onFrame(this.frame, this.frameCount);
     this.controls.update();
-    this.renderer.clear(); this.renderer.render(this.scene, this.camera); this.gizmo.render(this.renderer, this.camera);
+    this.renderer.clear(); this.renderer.render(this.scene, this.camera); if (this.model) this.gizmo.render(this.renderer, this.camera);
   }
 }

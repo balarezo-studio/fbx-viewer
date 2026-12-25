@@ -1,42 +1,40 @@
 {
   "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
   "applicationId": "com.balarezostudio.fbxviewer",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "defaultMode": "window",
   "port": 0,
   "documentRoot": "/resources/",
   "url": "/",
   "enableServer": true,
-  "enableNativeAPI": false,
-  "tokenSecurity": "none",
+  "enableNativeAPI": true,
+  "tokenSecurity": "one-time",
   "logging": {
     "enabled": false,
     "writeToLogFile": false
   },
   "nativeAllowList": [
-    "app.*",
-    "os.*",
-    "debug.log"
+    "app.exit",
+    "os.open",
+    "os.getPath",
+    "os.spawnProcess",
+    "os.updateSpawnedProcess",
+    "filesystem.getStats",
+    "filesystem.writeBinaryFile",
+    "filesystem.createDirectory",
+    "window.setSize",
+    "window.maximize",
+    "window.center",
+    "storage.getData",
+    "storage.setData"
   ],
-  "globalVariables": {
-    "TEST1": "Hello",
-    "TEST2": [
-      2,
-      4,
-      5
-    ],
-    "TEST3": {
-      "value1": 10,
-      "value2": {}
-    }
-  },
   "modes": {
     "window": {
-      "title": "FBX Viewer \u2014 Balarezo Studio",
+      "title": "FBX Viewer — Balarezo Studio",
       "width": 1560,
       "height": 940,
-      "minWidth": 980,
-      "minHeight": 600,
+      "minWidth": 540,
+      "minHeight": 420,
       "center": true,
       "fullScreen": false,
       "alwaysOnTop": false,
@@ -46,36 +44,22 @@
       "maximize": false,
       "hidden": false,
       "resizable": true,
-      "exitProcessOnClose": false
-    },
-    "browser": {
-      "globalVariables": {
-        "TEST": "Test value browser"
-      },
-      "nativeBlockList": [
-        "filesystem.*"
-      ]
-    },
-    "cloud": {
-      "url": "/resources/#cloud",
-      "nativeAllowList": [
-        "app.*"
-      ]
-    },
-    "chrome": {
-      "width": 800,
-      "height": 500,
-      "args": "--user-agent=\"Neutralinojs chrome mode\"",
-      "nativeBlockList": [
-        "filesystem.*",
-        "os.*"
-      ]
+      "useSavedState": true,
+      "exitProcessOnClose": true
     }
   },
   "cli": {
     "binaryName": "FBXViewer",
     "resourcesPath": "/resources/",
-    "binaryVersion": "nightly",
-    "clientVersion": "nightly"
+    "binaryVersion": "6.11.0"
+  },
+  "storageLocation": "system",
+  "dataLocation": "system",
+  "commandAllowList": [
+    "*/studio-updater.exe"
+  ],
+  "filesystemScopes": {
+    "${NL_PATH}": "read",
+    "${NL_OSTEMPPATH}": "read-write"
   }
 }

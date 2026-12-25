@@ -1,0 +1,8 @@
+{
+  "id": "fbx-viewer",
+  "app": "FBX Viewer",
+  "repo": "balarezo-studio/fbx-viewer",
+  "exe": "FBXViewer.exe",
+  "uninstallKey": "BalarezoStudio.FBXViewer",
+  "parts": [{ "id": "app" }]
+}

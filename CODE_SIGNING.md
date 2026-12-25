@@ -14,4 +14,4 @@ Every release must be approved by an approver before it is signed.
 
 ## Privacy policy
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
-FBX Viewer works fully offline: files are opened locally and never uploaded.
+Files are opened locally and never uploaded. The app connects to GitHub only when the person presses *Check for updates* or accepts an update.

@@ -9,7 +9,7 @@ Unicode true
 !include x64.nsh
 
 !ifndef VERSION
-  !error "Pass -DVERSION=x.y.z (windows/build-installer.sh does it)"
+  !error "Pass -DVERSION=x.y.z, -DSOURCE=<folder of the app>, -DLEGAL=<folder of the terms> and -DOUT=<installer> (windows/build-installer.sh does it)"
 !endif
 !define NAME "FBX Viewer"
 !define EXE "FBXViewer.exe"
@@ -17,7 +17,7 @@ Unicode true
 !define WEBVIEW "Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 
 Name "${NAME}"
-OutFile "..\dist\FBXViewer-Setup.exe"
+OutFile "${OUT}"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
@@ -39,6 +39,8 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "© Balarezo Studio"
 BrandingText "Balarezo Studio"
 
 !define MUI_COMPONENTSPAGE_NODESC
+!define MUI_LICENSEPAGE_CHECKBOX
+!insertmacro MUI_PAGE_LICENSE $(T_TERMS)
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_INSTFILES
@@ -51,6 +53,9 @@ BrandingText "Balarezo Studio"
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Spanish"
 !insertmacro MUI_LANGUAGE "SpanishInternational"
+LicenseLangString T_TERMS ${LANG_ENGLISH} "${LEGAL}/terms-en.txt"
+LicenseLangString T_TERMS ${LANG_SPANISH} "${LEGAL}/terms-es.txt"
+LicenseLangString T_TERMS ${LANG_SPANISHINTERNATIONAL} "${LEGAL}/terms-es.txt"
 !macro TEXT ID EN ES
   LangString ${ID} ${LANG_ENGLISH} "${EN}"
   LangString ${ID} ${LANG_SPANISH} "${ES}"
@@ -61,14 +66,6 @@ BrandingText "Balarezo Studio"
 !insertmacro TEXT T_WINDOWS "FBX Viewer needs 64-bit Windows 10 or 11." "FBX Viewer necesita Windows 10 u 11 de 64 bits."
 !insertmacro TEXT T_WEBVIEW "FBX Viewer needs Microsoft Edge WebView2, which is missing on this computer. Open its download page?" "FBX Viewer necesita Microsoft Edge WebView2, que falta en este equipo. ¿Abrir su página de descarga?"
 !insertmacro TEXT T_RUNNING "Close FBX Viewer and try again." "Cierra FBX Viewer e inténtalo de nuevo."
-
-Function .onInit
-  ${IfNot} ${RunningX64}
-  ${OrIfNot} ${AtLeastWin10}
-    MessageBox MB_ICONSTOP|MB_OK "$(T_WINDOWS)" /SD IDOK
-    Abort
-  ${EndIf}
-FunctionEnd
 
 ; Windows locks the exe of a running program: deleting it is how we know that it is closed.
 !macro CLOSED_CHECK
@@ -87,12 +84,7 @@ Section "$(T_APP)" SecApp
   SectionIn RO
   !insertmacro CLOSED_CHECK
   SetOutPath "$INSTDIR"
-  File "..\dist\${EXE}"
-  SetOutPath "$INSTDIR\licenses"
-  File "/oname=FBXViewer.txt" "..\LICENSE"
-  File "..\THIRD_PARTY_NOTICES.md"
-  File "/oname=Balarezo-Bot-sample.md" "..\app\samples\LICENSE.md"
-  File "..\app\vendor\fonts\LICENSE_Inter.txt"
+  File /r "${SOURCE}/*"
   ; The working folder of the shortcuts.
   SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
@@ -128,9 +120,25 @@ Section "$(T_DESKTOP)" SecDesktop
   CreateShortcut "$DESKTOP\${NAME}.lnk" "$INSTDIR\${EXE}"
 SectionEnd
 
+Function .onInit
+  ${IfNot} ${RunningX64}
+  ${OrIfNot} ${AtLeastWin10}
+    MessageBox MB_ICONSTOP|MB_OK "$(T_WINDOWS)" /SD IDOK
+    Abort
+  ${EndIf}
+FunctionEnd
+
 ; Removes only what the installer wrote: the chosen folder may hold files of the person.
 Section "Uninstall"
   !insertmacro CLOSED_CHECK
+  Delete "$INSTDIR\studio-updater.exe"
+  Delete "$INSTDIR\updater.json"
+  RMDir /r "$INSTDIR\.update-old"
+  ; The size of the window, which versions up to 1.1.0 kept here.
+  RMDir /r "$INSTDIR\.tmp"
+  RMDir /r "$LOCALAPPDATA\Balarezo Studio\Updates\fbx-viewer"
+  RMDir "$LOCALAPPDATA\Balarezo Studio\Updates"
+  RMDir "$LOCALAPPDATA\Balarezo Studio"
   Delete "$INSTDIR\licenses\FBXViewer.txt"
   Delete "$INSTDIR\licenses\THIRD_PARTY_NOTICES.md"
   Delete "$INSTDIR\licenses\Balarezo-Bot-sample.md"
