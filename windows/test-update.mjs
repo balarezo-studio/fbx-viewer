@@ -1,6 +1,6 @@
 // Updates the real app on Windows, by pressing its buttons, with a server on this computer that plays GitHub's part.
 // Usage: node windows/test-update.mjs <folder of this version> <folder of a newer one> <folder for the captures>
-// Needs playwright-core and nothing of FBX Viewer installed. It installs, updates and uninstalls the app.
+// Needs playwright-core, administrator rights and nothing of FBX Viewer installed. It installs, updates and uninstalls the app.
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -26,7 +26,11 @@ const server = createServer((req, res) => {
   if (existsSync(file)) res.end(readFileSync(file)); else res.writeHead(404).end();
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
-const env = { ...process.env, STUDIO_UPDATER_TEST_PORT: String(server.address().port), WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${DEBUG}` };
+const env = { ...process.env, STUDIO_UPDATER_TEST_PORT: String(server.address().port) };
+// WebView2 ignores the variable of the environment in a program run as administrator, like everything in GitHub's
+// machines, and obeys this policy.
+const POLICY = 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments';
+execFileSync('reg', ['add', POLICY, '/v', '*', '/d', `--remote-debugging-port=${DEBUG}`, '/f'], { stdio: 'pipe' });
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function until(what, ready, seconds = 60) {
@@ -147,5 +151,5 @@ try {
   try { const b = await chromium.connectOverCDP(`http://127.0.0.1:${DEBUG}`); for (const p of b.contexts().flatMap(c => c.pages())) console.log(await p.evaluate(() => [window.NL_PID, window.NL_ARGS, window.NL_PATH, document.querySelector('#appVersion')?.textContent, document.activeElement?.shadowRoot?.textContent.slice(-400)])); } catch (x) { console.log(String(x)); }
 }
 await closeAll().catch(() => {}); rmSync(usb, { recursive: true, force: true });
-server.close();
+server.close(); execFileSync('reg', ['delete', POLICY, '/f'], { stdio: 'pipe' });
 console.log(failed ? 'FAILED' : 'ALL OK'); process.exit(failed ? 1 : 0);
