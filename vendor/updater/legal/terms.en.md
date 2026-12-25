@@ -1,5 +1,5 @@
 # {{app}}: terms and conditions
-{{app}} is a free app by Balarezo Studio S.A.C., Lima, Peru. By accepting, you agree to these terms.
+In force since {{date}}. {{app}} is a free app by Balarezo Studio S.A.C., Lima, Peru. By accepting, you agree to these terms.
 
 ## The license
 {{license}} These terms do not take away any right that license gives you.

@@ -115,26 +115,35 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: next-version-for-the-test, path: dist-next }
       - name: Update the app from its own window, installed and portable
+        timeout-minutes: 8
         shell: pwsh
         run: |
           npm install --no-save --no-package-lock --silent playwright-core@1.56.1
           node windows/test-update.mjs dist dist-next shots
-      - name: The engine of the updater
+      - uses: actions/upload-artifact@v4
         if: always()
-        shell: pwsh
+        with: { name: screenshots, path: shots, retention-days: 7 }
+
+  # The common engine, alone: a server that plays GitHub's part and a small app instead of this one.
+  test-updater-engine:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - shell: pwsh
+        timeout-minutes: 5
         run: |
           $w = "$env:RUNNER_TEMP\updater"
           New-Item -ItemType Directory $w | Out-Null
           Copy-Item vendor/updater "$w/dist" -Recurse
           Copy-Item windows/updater-tests "$w/tests" -Recurse
-          node --test "$w/tests/engine.test.mjs"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: screenshots, path: shots, retention-days: 7 }
+          node --test --test-reporter=spec --test-timeout=60000 "$w/tests/engine.test.mjs"
 
   draft:
     if: github.ref_type == 'tag'
-    needs: [build, test-windows]
+    needs: [build, test-windows, test-updater-engine]
     runs-on: ubuntu-latest
     permissions: { contents: write }
     env:

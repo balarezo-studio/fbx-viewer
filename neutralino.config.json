@@ -24,6 +24,7 @@
     "filesystem.createDirectory",
     "window.setSize",
     "window.maximize",
+    "window.center",
     "storage.getData",
     "storage.setData"
   ],
@@ -43,6 +44,7 @@
       "maximize": false,
       "hidden": false,
       "resizable": true,
+      "useSavedState": true,
       "exitProcessOnClose": true
     }
   },
@@ -52,6 +54,7 @@
     "binaryVersion": "6.11.0"
   },
   "storageLocation": "system",
+  "dataLocation": "system",
   "commandAllowList": [
     "*/studio-updater.exe"
   ],

@@ -1,5 +1,5 @@
 # {{app}}: privacy policy
-{{app}} has no account, no ads and no tracking. Balarezo Studio does not receive your files or any data about you.
+In force since {{date}}. {{app}} has no account, no ads and no tracking. Balarezo Studio does not receive your files or any data about you.
 
 {{own}}
 

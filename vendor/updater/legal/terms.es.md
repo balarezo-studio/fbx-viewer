@@ -1,5 +1,5 @@
 # {{app}}: términos y condiciones
-{{app}} es una app gratuita de Balarezo Studio S.A.C., Lima, Perú. Al aceptar, estás de acuerdo con estos términos.
+Vigente desde el {{date}}. {{app}} es una app gratuita de Balarezo Studio S.A.C., Lima, Perú. Al aceptar, estás de acuerdo con estos términos.
 
 ## La licencia
 {{license}} Estos términos no te quitan ningún derecho que te da esa licencia.

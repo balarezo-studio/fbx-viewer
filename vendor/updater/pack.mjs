@@ -19,8 +19,9 @@ export function legalOf(id) {
   const own = readJson(join(HERE, 'legal', 'apps', `${id}.json`));
   const legal = { version: own.version };
   for (const lang of ['en', 'es'].filter((l) => own[l])) {
+    const date = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(own.version));
     const fill = (name) => readFileSync(join(HERE, 'legal', `${name}.${lang}.md`), 'utf8')
-      .replaceAll('{{app}}', own.app).replace('{{license}}', () => own[lang].license).replace('{{own}}', () => own[lang][name]).trim();
+      .replaceAll('{{app}}', own.app).replace('{{date}}', date).replace('{{license}}', () => own[lang].license).replace('{{own}}', () => own[lang][name]).trim();
     legal[lang] = { terms: fill('terms'), privacy: fill('privacy') };
   }
   return legal;

@@ -39,26 +39,32 @@ const TEXTS = {
 
 const STYLE = `
 :host { --text: #1d1d1f; --muted: #5f5d64; --sheet: linear-gradient(180deg, rgba(255,255,255,.96), rgba(250,244,245,.93)); --field: rgba(120,120,128,.12); --edge: rgba(255,255,255,.95); --line: rgba(0,0,0,.10); --bevel: inset 0 1px 0 #fff; --glyph: #a82020; --error: #c00012; --good: #248a3d; --veil: rgba(40,20,26,.30); --button: rgba(255,255,255,.9); }
-:host([theme=dark]) { --text: #f5f5f7; --muted: #b4b2ba; --sheet: linear-gradient(180deg, rgba(66,58,72,.96), rgba(42,36,48,.96)); --field: rgba(255,255,255,.10); --edge: rgba(255,255,255,.20); --line: rgba(255,255,255,.12); --bevel: inset 0 1px 0 rgba(255,255,255,.22); --glyph: #ff7a72; --error: #ff8f88; --good: #4cd471; --veil: rgba(8,5,10,.55); --button: rgba(255,255,255,.12); }
+:host([theme=dark]) { color-scheme: dark; --text: #f5f5f7; --muted: #b4b2ba; --sheet: linear-gradient(180deg, rgba(66,58,72,.96), rgba(42,36,48,.96)); --field: rgba(255,255,255,.10); --edge: rgba(255,255,255,.20); --line: rgba(255,255,255,.12); --bevel: inset 0 1px 0 rgba(255,255,255,.22); --glyph: #ff7a72; --error: #ff8f88; --good: #4cd471; --veil: rgba(8,5,10,.55); --button: rgba(255,255,255,.12); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-dialog { position: fixed; inset: 0; margin: auto; width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 1px solid var(--edge); border-radius: 18px; padding: 24px; color: var(--text); background: var(--sheet); backdrop-filter: blur(30px) saturate(180%); box-shadow: var(--bevel), 0 22px 50px rgba(0,0,0,.30), 0 4px 12px rgba(0,0,0,.12); font: 14px/20px Inter, 'Segoe UI Variable', 'Segoe UI', sans-serif; letter-spacing: -.01em; user-select: none; overflow: hidden; }
+dialog { position: fixed; inset: 0; margin: auto; width: min(460px, calc(100vw - 32px)); max-height: calc(100vh / var(--zoom, 1) - 32px); zoom: var(--zoom, 1); border: 1px solid var(--edge); border-radius: 18px; padding: 24px; color: var(--text); background: var(--sheet); backdrop-filter: blur(30px) saturate(180%); box-shadow: var(--bevel), 0 22px 50px rgba(0,0,0,.30), 0 4px 12px rgba(0,0,0,.12); font: 14px/20px Inter, 'Segoe UI Variable', 'Segoe UI', sans-serif; letter-spacing: -.01em; user-select: none; overflow: hidden; }
 dialog[open] { display: flex; flex-direction: column; gap: 16px; animation: arrive .22s ease-out; }
 dialog.wide { width: min(620px, calc(100vw - 32px)); }
 dialog::backdrop { background: var(--veil); animation: fade .2s; }
 h1 { font-size: 20px; line-height: 26px; letter-spacing: -.02em; } h2 { font-size: 13px; line-height: 18px; } p, li { color: var(--muted); } .head { display: flex; gap: 14px; align-items: center; } .head p { margin-top: 2px; }
+.body { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; margin: -4px; padding: 4px; } .body > * { flex: none; } .body > .box { flex: 0 1 auto; min-height: min(96px, 40vh); } .body > .box:not(.legal) { max-height: 46vh; }
 .sign { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--field); color: var(--glyph); } .sign.good { color: var(--good); } .sign.bad { color: var(--error); }
 svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .spin { animation: turn .9s linear infinite; }
 .box { background: var(--field); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; } .box:focus-visible { outline-offset: -2px; } .box ul { padding-left: 18px; display: grid; gap: 4px; } .box li { color: var(--text); }
-.legal { height: min(320px, 46vh); user-select: text; } .legal h2:not(:first-child) { margin-top: 10px; }
+.legal { height: clamp(320px, 46vh, 560px); user-select: text; } .legal h2:not(:first-child) { margin-top: 10px; }
 .tabs { display: flex; align-self: flex-start; background: var(--field); border-radius: 99px; padding: 3px; } .tabs button { height: 28px; padding: 0 16px; color: var(--muted); } .tabs [aria-selected=true] { background: var(--button); color: var(--text); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
 .agree { display: flex; gap: 10px; align-items: flex-start; } .agree input { flex: none; width: 18px; height: 18px; margin-top: 1px; accent-color: #a82020; } .agree span { color: var(--text); }
 button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; border-radius: 99px; cursor: pointer; } .link { color: var(--glyph); text-decoration: underline; text-underline-offset: 2px; border-radius: 4px; text-align: left; }
-.buttons { display: flex; justify-content: flex-end; gap: 10px; } .buttons button { height: 40px; padding: 0 20px; font-weight: 600; background: var(--button); border: 1px solid var(--edge); box-shadow: var(--bevel), 0 2px 6px rgba(0,0,0,.12); transition: filter .1s, transform .1s; } .buttons button:enabled:hover { filter: brightness(1.06); } .buttons button:enabled:active { transform: scale(.98); }
+.head, .buttons { flex: none; } .buttons { display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: 10px; } .buttons button { height: 40px; white-space: nowrap; padding: 0 20px; font-weight: 600; background: var(--button); border: 1px solid var(--edge); box-shadow: var(--bevel), 0 2px 6px rgba(0,0,0,.12); transition: filter .1s, transform .1s; } .buttons button:enabled:hover { filter: brightness(1.06); } .buttons button:enabled:active { transform: scale(.98); }
 .buttons .primary { color: #fff; background: linear-gradient(180deg, #d23a3a, #a82020); border-color: rgba(255,255,255,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 6px 18px rgba(168,32,32,.38); } button:disabled { opacity: .4; cursor: default; }
 :focus-visible { outline: 3px solid rgba(210,58,58,.45); outline-offset: 2px; }
 .bar { height: 8px; border-radius: 4px; background: var(--field); overflow: hidden; } .bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, #a82020, #e0504c); transition: width .15s linear; } .count { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; line-height: 17px; }
-.toast { position: fixed; z-index: 2147483000; right: 20px; bottom: 20px; max-width: min(380px, calc(100vw - 40px)); display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: 18px; border: 1px solid var(--edge); background: var(--sheet); color: var(--text); box-shadow: var(--bevel), 0 8px 24px rgba(0,0,0,.24); font: 600 14px/20px Inter, 'Segoe UI Variable', 'Segoe UI', sans-serif; animation: arrive .22s ease-out; } .toast .sign { width: 32px; height: 32px; border-radius: 10px; }
+.toast { zoom: var(--zoom, 1); position: fixed; z-index: 2147483000; right: 20px; bottom: 20px; max-width: min(380px, calc(100vw - 40px)); display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: 18px; border: 1px solid var(--edge); background: var(--sheet); color: var(--text); box-shadow: var(--bevel), 0 8px 24px rgba(0,0,0,.24); font: 600 14px/20px Inter, 'Segoe UI Variable', 'Segoe UI', sans-serif; animation: arrive .22s ease-out; } .toast .sign { width: 32px; height: 32px; border-radius: 10px; }
+/* A small window keeps the title and the buttons in sight and scrolls the middle. A big one makes everything a bit larger. */
+@media (max-width: 440px) { .buttons button { flex: 1 1 auto; } }
+@media (max-height: 440px) { dialog { padding: 14px 16px; max-height: calc(100vh - 16px); } dialog[open], .body { gap: 10px; } h1 { font-size: 17px; line-height: 22px; } .sign { width: 34px; height: 34px; border-radius: 10px; } .head { gap: 10px; } .box { padding: 10px 12px; } .buttons button { height: 34px; } }
+@media (min-width: 1900px) and (min-height: 1000px) { :host { --zoom: 1.15; } }
+@media (min-width: 2500px) and (min-height: 1300px) { :host { --zoom: 1.3; } }
 @keyframes arrive { from { opacity: 0; transform: translateY(8px); } } @keyframes fade { from { opacity: 0; } } @keyframes turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition: none !important; } .spin { animation: none; } }
 `;
@@ -115,7 +121,7 @@ export function createUpdates(host) {
     const made = buttons.map(({ text, act, main, off }) => el('button', { type: 'button', class: main ? 'primary' : '', textContent: text, disabled: !!off, onclick: act }));
     dialog.replaceChildren(
       el('div', { class: 'head' }, sign(icon, tone), el('div', { attrs: { role: 'status' } }, el('h1', { id: 'title', textContent: title }), detail ? el('p', { textContent: detail }) : null)),
-      ...body, ...(made.length ? [el('div', { class: 'buttons' }, ...made)] : []));
+      ...(body.length ? [el('div', { class: 'body' }, ...body)] : []), ...(made.length ? [el('div', { class: 'buttons' }, ...made)] : []));
     if (!dialog.open) dialog.showModal();
     (made.findLast((b) => !b.disabled) ?? dialog).focus();
     return made;

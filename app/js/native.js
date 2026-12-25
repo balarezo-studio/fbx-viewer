@@ -49,11 +49,16 @@ export function openPage(url) { if (inApp) call('os.open', { url }); else window
 
 // Windows measures the window in real pixels and the page in scaled ones (125 %, 150 %): without this, the smallest
 // size would be too small there, and on a small or scaled screen the window would open cut or cramped.
-export function fitWindow() {
+// Neutralino already remembers the size and the place of the last time.
+export function fitWindow(firstTime) {
   if (!isWindowsApp || !g.NL_TOKEN) return;              // only when it opens, not when the page reloads
-  const real = devicePixelRatio, width = screen.availWidth, height = screen.availHeight;
+  const real = devicePixelRatio, { availWidth: width, availHeight: height, availLeft: left, availTop: top } = screen;
+  const ask = (method, data) => call(method, data).catch(e => console.error('window', e));
   // Never more than half the screen, or it could not sit next to another window.
-  const min = { minWidth: Math.floor(Math.min(640, width / 2) * real), minHeight: Math.floor(Math.min(480, height / 2) * real), resizable: true };
-  call('window.setSize', min).catch(e => console.error('window', e));
-  if (outerWidth > width || outerHeight > height || innerWidth < Math.min(1200, width - 20)) call('window.maximize').catch(e => console.error('window', e));
+  ask('window.setSize', { minWidth: Math.floor(Math.min(640, width / 2) * real), minHeight: Math.floor(Math.min(480, height / 2) * real), resizable: true });
+  // A maximized window is a few pixels larger than the screen.
+  if (outerWidth > width + 20 || outerHeight > height + 20 || (firstTime && innerWidth < 1200)) return ask('window.maximize');
+  // The screen where it was may be gone.
+  const middle = screenX + outerWidth / 2;
+  if (middle < left || middle > left + width || screenY < top - 20 || screenY > top + height - 60) ask('window.center');
 }

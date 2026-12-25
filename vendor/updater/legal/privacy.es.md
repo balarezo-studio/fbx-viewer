@@ -1,5 +1,5 @@
 # {{app}}: política de privacidad
-{{app}} no tiene cuentas, anuncios ni rastreo. Balarezo Studio no recibe tus archivos ni ningún dato sobre ti.
+Vigente desde el {{date}}. {{app}} no tiene cuentas, anuncios ni rastreo. Balarezo Studio no recibe tus archivos ni ningún dato sobre ti.
 
 {{own}}
 

@@ -40,6 +40,8 @@ const listed = () => /DisplayVersion\s+REG_SZ\s+(\S+)/.exec(execFileSync('reg', 
 const setup = () => execFileSync(join(now, 'FBXViewer-Setup.exe'), ['/S', `/D=${folder}`], { windowsVerbatimArguments: true });
 // Closes a window the way a person does.
 const closeWindow = id => execFileSync('taskkill', ['/pid', String(id)], { stdio: 'pipe' });
+// Moves the window of a process, and gives back the size that Windows left it with.
+const move = (id, w, h) => execFileSync('powershell', ['-NoProfile', '-Command', `Add-Type 'using System; using System.Runtime.InteropServices; public struct R { public int L, T, R2, B; } public static class W { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int t, bool r); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); }'; $h = (Get-Process -Id ${id}).MainWindowHandle; ${w ? `[W]::ShowWindow($h, 9) | Out-Null; [W]::MoveWindow($h, 40, 30, ${w}, ${h}, $true) | Out-Null; Start-Sleep 1;` : ''} $r = New-Object R; [W]::GetWindowRect($h, [ref]$r) | Out-Null; "$($r.L) $($r.T) $($r.R2 - $r.L) $($r.B - $r.T)"`]).toString().trim();
 async function closeAll() { for (const id of ids()) try { execFileSync('taskkill', ['/f', '/t', '/pid', String(id)], { stdio: 'pipe' }); } catch { /* gone */ } await until('everything closed', () => !ids().length); await wait(1500); }
 
 function open(exe) { return spawn(exe, [], { env, cwd: join(exe, '..'), detached: true, stdio: 'ignore' }).pid; }
@@ -91,6 +93,15 @@ try {
   await until('the saved language', async () => (await p.textContent('#helpBtn')) === 'Ayuda');
   assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), theme); ok('the language and the theme are remembered');
   await p.click('[data-lang=en]'); await wait(1000);
+  // Its window: how small it can be, that the page follows it, and that the size is remembered.
+  pid = ids()[0];
+  const small = move(pid, 100, 100).split(' ').map(Number), real = await p.evaluate(() => devicePixelRatio);
+  assert.ok(small[2] >= 500 * real && small[2] <= 640 * real + 2, `smallest: ${small}`); ok(`the smallest window is ${small[2]}x${small[3]}`);
+  await until('the 3D view following the window', () => p.evaluate(() => Math.abs(document.querySelector('main canvas').getBoundingClientRect().width - document.querySelector('main').getBoundingClientRect().width) < 3 && document.documentElement.scrollWidth <= innerWidth)); await shot(p, 'smallest');
+  const left = move(pid, 820, 610); closeWindow(pid); await until('closed', () => !ids().length); await wait(1500);
+  pid = open(installed); p = await page(pid); await wait(2000);
+  assert.equal(move(pid), left); ok(`the size and the place are remembered: ${left}`);
+  assert.ok(!existsSync(join(folder, '.tmp'))); ok('nothing of it is kept in the folder of the app');
   await closeAll();
 
   // 2. Installed, later, with a second window open.

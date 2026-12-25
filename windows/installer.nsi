@@ -134,6 +134,8 @@ Section "Uninstall"
   Delete "$INSTDIR\studio-updater.exe"
   Delete "$INSTDIR\updater.json"
   RMDir /r "$INSTDIR\.update-old"
+  ; The size of the window, which versions up to 1.1.0 kept here.
+  RMDir /r "$INSTDIR\.tmp"
   RMDir /r "$LOCALAPPDATA\Balarezo Studio\Updates\fbx-viewer"
   RMDir "$LOCALAPPDATA\Balarezo Studio\Updates"
   RMDir "$LOCALAPPDATA\Balarezo Studio"

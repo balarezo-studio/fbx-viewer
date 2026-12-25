@@ -9,8 +9,6 @@ import { getPref, setPref, loaded } from './prefs.js';
 import { startUpdater } from './updater.js';
 import { fitWindow } from './native.js';
 
-fitWindow();
-
 const $ = s => document.querySelector(s);
 const viewer = new Viewer($('#viewport'));
 const editor = viewer.editor = new BoneEditor(viewer);
@@ -188,6 +186,7 @@ onLang(() => { syncTheme(); showFile(state.main); if (!state.clips.length) { lis
 applyI18n(); syncTheme(); showFile(null); listClips(); showBone();
 // The choices of the last time come from a file, a moment after the page.
 loaded.then(() => {
+  fitWindow(!getPref('opened')); setPref('opened', 'yes');
   if (getPref('theme')) { document.documentElement.dataset.theme = getPref('theme'); syncTheme(); }
   if (getPref('lang') && getPref('lang') !== lang) setLang(getPref('lang'));
 });
