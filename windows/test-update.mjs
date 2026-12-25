@@ -35,7 +35,7 @@ async function until(what, ready, seconds = 60) {
 }
 const hash = f => createHash('sha256').update(readFileSync(f)).digest('hex');
 const ok = what => console.log(`ok  ${what}`);
-const ids = () => execFileSync('powershell', ['-NoProfile', '-Command', 'Get-Process FBXViewer,"My Viewer" -ErrorAction SilentlyContinue | ForEach-Object Id']).toString().trim().split(/\s+/).filter(Boolean).map(Number);
+const ids = () => execFileSync('powershell', ['-NoProfile', '-Command', 'Get-Process FBXViewer,"My Viewer" -ErrorAction SilentlyContinue | ForEach-Object Id; exit 0']).toString().trim().split(/\s+/).filter(Boolean).map(Number);
 const listed = () => /DisplayVersion\s+REG_SZ\s+(\S+)/.exec(execFileSync('reg', ['query', KEY, '/v', 'DisplayVersion']).toString())[1];
 const setup = () => execFileSync(join(now, 'FBXViewer-Setup.exe'), ['/S', `/D=${folder}`], { windowsVerbatimArguments: true });
 // Closes a window the way a person does.
@@ -140,7 +140,10 @@ try {
   await until('nothing left next to it', () => readdirSync(usb).join() === 'My Viewer.exe', 15); ok('the portable updates itself and keeps its name');
 } catch (e) {
   failed = e; console.error(e);
-  try { console.log(ids()); console.log(readFileSync(join(process.env.LOCALAPPDATA, 'Balarezo Studio', 'Updates', 'fbx-viewer', 'updates.log'), 'utf8')); } catch { /* no log */ }
+  const say = (what, cmd) => { try { console.log(what, execFileSync('powershell', ['-NoProfile', '-Command', `${cmd}; exit 0`]).toString().trim()); } catch (x) { console.log(what, String(x)); } };
+  say('processes:', 'Get-CimInstance Win32_Process | Where-Object { $_.Name -match "FBXViewer|My Viewer|studio-updater|webview" } | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)".Substring(0, [Math]::Min(900, "$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)".Length)) }');
+  say('debug port:', 'Get-ChildItem $env:APPDATA -Recurse -Filter DevToolsActivePort -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName; Get-Content $_.FullName }; Get-NetTCPConnection -State Listen | Where-Object LocalPort -gt 9000 | ForEach-Object { "$($_.LocalAddress) $($_.LocalPort) $($_.OwningProcess)" }');
+  try { console.log(readFileSync(join(process.env.LOCALAPPDATA, 'Balarezo Studio', 'Updates', 'fbx-viewer', 'updates.log'), 'utf8')); } catch { /* no log */ }
   try { const b = await chromium.connectOverCDP(`http://127.0.0.1:${DEBUG}`); for (const p of b.contexts().flatMap(c => c.pages())) console.log(await p.evaluate(() => [window.NL_PID, window.NL_ARGS, window.NL_PATH, document.querySelector('#appVersion')?.textContent, document.activeElement?.shadowRoot?.textContent.slice(-400)])); } catch (x) { console.log(String(x)); }
 }
 await closeAll().catch(() => {}); rmSync(usb, { recursive: true, force: true });
