@@ -33,6 +33,8 @@ export async function loadFile(file) {
       // Neutral clay material: missing textures in game FBX files otherwise render black.
       n.material = Array.isArray(n.material) ? n.material.map(fallback) : fallback();
     }
+    // three.js hides a skinned mesh by the bounds of its first pose: a character that walks away from it would vanish.
+    if (n.isSkinnedMesh) n.frustumCulled = false;
     if (n.isBone) bones++;
   });
   clips.forEach((c, i) => { c.userData = { file: file.name }; if (!c.name || c.name === 'Take 001' || /mixamo\.com|Take/i.test(c.name)) c.name = clips.length > 1 ? `${file.name.replace(/\.\w+$/, '')} ${i + 1}` : file.name.replace(/\.\w+$/, ''); });
